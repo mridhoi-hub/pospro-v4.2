@@ -1,0 +1,108 @@
+/* Sistem tema POSPro v4: Warm Alabaster, Espresso Ink, & Copper Accent. */
+/* Dimuat oleh templates/base.html di atas Tailwind CDN. */
+
+:root {
+  --bg: #F7F6F2;
+  --sur: #FFFFFF;
+  --sur2: #F0EEE8;
+  --sur3: #E6E2DA;
+  --bor: #E5E1D8;
+  --ink: #1C1917;
+  --ink2: #6B6459;
+  --ink3: #9C9488;
+  --acc: #C84B24;
+  --acc-hover: #AE3E1B;
+  --accl: #FDF1EC;
+  --grn: #15803D;
+  --grnl: #ECFDF5;
+  --red: #DC2626;
+  --redl: #FEF2F2;
+  --blu: #1D4ED8;
+  --blul: #EFF6FF;
+  --ora: #D97706;
+  --oral: #FFFBEB;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.font-logo {
+  font-family: "Playfair Display", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar halus untuk tab & filter horizontal */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Kartu & permukaan standar */
+.pos-card {
+  background-color: var(--sur);
+  border: 1px solid var(--bor);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px rgba(28, 25, 23, 0.02);
+}
+
+/* PIN Dot Login */
+.pin-dot.terisi {
+  background-color: var(--acc);
+  border-color: var(--acc);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px rgba(200, 75, 36, 0.16);
+}
+
+/* Kotak Struk Thermal */
+.struk-box {
+  background: #FAF9F5;
+  border: 1px dashed #D6D0C4;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #1C1917;
+  box-shadow: inset 0 1px 3px rgba(28, 25, 23, 0.04);
+}
+
+/* Animasi masuk toast & modal */
+@keyframes posFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: posFadeSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Fokus input konsisten */
+input:not([type="checkbox"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px rgba(200, 75, 36, 0.14);
+}

@@ -1,0 +1,96 @@
+{# Halaman pencatatan pembelian / pengeluaran multi-baris per tanggal WIB dan riwayatnya. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/beli.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-4 pb-8">
+  <!-- Form Pengeluaran Multi-Baris -->
+  <section class="pos-card p-4 sm:p-5 space-y-3.5">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center shrink-0">
+        {{ icon("shopping-bag", "w-4 h-4") }}
+      </div>
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Catat Pembelian / Pengeluaran</h2>
+        <p class="text-[11px] text-[#6B6459]">Belanja bahan baku, operasional, atau hutang supplier.</p>
+      </div>
+    </div>
+
+    <div>
+      <label for="beli-tgl" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Tanggal (WIB)</label>
+      <input id="beli-tgl" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#1C1917]" />
+    </div>
+
+    <div id="beli-rows" class="space-y-2.5"></div>
+
+    <button id="btn-tambah-baris" type="button" class="w-full py-2.5 rounded-xl border border-dashed border-[#D6D0C4] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-xs font-extrabold text-[#6B6459] inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+      {{ icon("plus", "w-3.5 h-3.5") }}
+      <span>Tambah Baris Item</span>
+    </button>
+
+    <div class="rounded-xl bg-[#F7F6F2] border border-[#E5E1D8] px-3.5 py-2.5 flex items-center justify-between">
+      <span class="text-xs font-bold text-[#6B6459]">Total Pengeluaran</span>
+      <span id="beli-total-preview" class="text-base font-extrabold font-mono text-[#DC2626]">Rp 0</span>
+    </div>
+
+    <button id="btn-simpan-beli" type="button" class="w-full py-3 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+      {{ icon("save", "w-4 h-4") }}
+      <span>Simpan Semua</span>
+    </button>
+  </section>
+
+  <!-- Riwayat Pengeluaran -->
+  <section class="space-y-2.5">
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Riwayat Pengeluaran</h3>
+    <div id="beli-list" class="space-y-2"></div>
+  </section>
+</div>
+
+<!-- Modal Edit Pengeluaran (Admin) -->
+<div id="modal-edit-beli" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Pengeluaran</h3>
+    </div>
+    <form id="form-edit-beli" class="space-y-3">
+      <input id="edit-beli-id" type="hidden" />
+      <div>
+        <label for="edit-beli-tgl" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Tanggal</label>
+        <input id="edit-beli-tgl" type="date" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="edit-beli-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
+        <input id="edit-beli-ket" type="text" required maxlength="100" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="edit-beli-kat" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Kategori</label>
+        <select id="edit-beli-kat" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]">
+          <option value="Bahan Baku">Bahan Baku</option>
+          <option value="Operasional">Operasional</option>
+          <option value="Peralatan">Peralatan</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <label for="edit-beli-nom" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nominal (Rp)</label>
+        <input id="edit-beli-nom" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-beli" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/beli.js"></script>
+{% endblock %}

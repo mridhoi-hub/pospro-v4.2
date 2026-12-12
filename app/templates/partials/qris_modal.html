@@ -1,0 +1,51 @@
+{# Modal QRIS Dinamis dengan QRious canvas, dipakai bersama oleh kasir.html dan manual.html. #}
+{% from "partials/icons.html" import icon %}
+<div id="modal-qris" class="hidden fixed inset-0 z-50 bg-[#1C1917]/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-4 text-center animate-toast">
+    <div class="space-y-1">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[10px] font-extrabold uppercase tracking-wider">
+        {{ icon("qr-code", "w-3.5 h-3.5") }}
+        <span>Pembayaran QRIS Dinamis</span>
+      </span>
+      <h3 class="text-base font-extrabold text-[#1C1917] pt-1">Scan QR untuk Membayar</h3>
+    </div>
+
+    <div class="bg-[#F7F6F2] border border-[#E5E1D8] rounded-2xl py-2.5 px-3">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B6459]">Total Tagihan</p>
+      <p id="qris-total-label" class="text-2xl font-extrabold text-[#C84B24] font-mono mt-0.5">Rp 0</p>
+      <p class="text-[11px] text-[#9C9488] mt-0.5">Nominal otomatis terisi saat dipindai</p>
+    </div>
+
+    <!-- Kotak Utama Kartu QRIS -->
+    <div class="w-full bg-white border border-[#E5E1D8] shadow-sm rounded-2xl p-4 flex flex-col items-center justify-center">
+      <div class="w-full flex items-center justify-between pb-2.5 mb-3 border-b border-dashed border-[#E5E1D8]">
+        <span class="text-sm font-black tracking-widest text-[#1C1917]">QRIS</span>
+        <span class="text-[10px] font-bold text-[#6B6459]">GPN · Semua E-Wallet &amp; M-Banking</span>
+      </div>
+
+      <div class="w-full bg-[#FAF9F5] border border-[#EFECE6] rounded-xl p-3 flex items-center justify-center">
+        <canvas
+          id="qris-canvas"
+          width="245"
+          height="245"
+          class="!w-[245px] !h-[245px] block mx-auto"
+        ></canvas>
+      </div>
+
+      <p class="text-xs font-extrabold text-[#1C1917] mt-3 tracking-tight">Mie Ayam Bakso Bang Madun</p>
+    </div>
+
+    <p id="qris-error-box" class="hidden text-xs font-bold text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-3 py-2"></p>
+
+    <div class="grid grid-cols-2 gap-2.5 pt-1">
+      <button id="btn-qris-batal" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] cursor-pointer transition">
+        {{ icon("arrow-left", "w-3.5 h-3.5") }}
+        <span>Kembali</span>
+      </button>
+      <button id="btn-qris-konfirmasi" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] disabled:opacity-50 text-xs font-extrabold text-white shadow-sm cursor-pointer transition">
+        {{ icon("check", "w-3.5 h-3.5") }}
+        <span>Diterima</span>
+      </button>
+    </div>
+  </div>
+</div>

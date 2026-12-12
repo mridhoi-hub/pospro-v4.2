@@ -1,0 +1,237 @@
+{# Halaman manajemen Hutang Supplier & Piutang/Kasbon Pelanggan beserta cicilan & bukti bayar. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/hutang.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-4 pb-8">
+  <!-- Ringkasan Berjalan (tidak termasuk yang sudah lunas) -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="pos-card p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">
+          {{ icon("book-open", "w-3.5 h-3.5 text-[#1D4ED8]") }}
+          <span>Piutang Berjalan (Kasbon)</span>
+        </span>
+        <span id="sum-piutang-late" class="hidden px-2 py-0.5 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[10px] font-extrabold"></span>
+      </div>
+      <div id="sum-piutang-total" class="text-xl sm:text-2xl font-extrabold text-[#1D4ED8] font-mono mt-1.5">Rp 0</div>
+      <div id="sum-piutang-meta" class="text-[11px] font-semibold text-[#6B6459] mt-0.5">0 catatan aktif</div>
+    </div>
+    <div class="pos-card p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">
+          {{ icon("receipt", "w-3.5 h-3.5 text-[#C84B24]") }}
+          <span>Hutang Berjalan (Supplier)</span>
+        </span>
+        <span id="sum-hutang-late" class="hidden px-2 py-0.5 rounded-full bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[10px] font-extrabold"></span>
+      </div>
+      <div id="sum-hutang-total" class="text-xl sm:text-2xl font-extrabold text-[#C84B24] font-mono mt-1.5">Rp 0</div>
+      <div id="sum-hutang-meta" class="text-[11px] font-semibold text-[#6B6459] mt-0.5">0 catatan aktif</div>
+    </div>
+  </section>
+
+  <!-- Navigasi Tab & Aksi Tambah/CSV -->
+  <section class="pos-card p-3.5 sm:p-4 space-y-3">
+    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F0EEE8] border border-[#E5E1D8]">
+      <button id="tab-piutang" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#C84B24] text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+        {{ icon("book-open", "w-3.5 h-3.5") }}
+        <span>Piutang</span>
+      </button>
+      <button id="tab-hutang" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-[#6B6459] hover:text-[#1C1917] text-xs font-extrabold transition cursor-pointer">
+        {{ icon("receipt", "w-3.5 h-3.5") }}
+        <span>Hutang</span>
+      </button>
+      <button id="tab-lunas" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-[#6B6459] hover:text-[#1C1917] text-xs font-extrabold transition cursor-pointer">
+        {{ icon("check-circle", "w-3.5 h-3.5") }}
+        <span>Lunas</span>
+      </button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-2">
+      <div class="relative flex-1">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#9C9488] pointer-events-none">
+          {{ icon("search", "w-3.5 h-3.5") }}
+        </span>
+        <input
+          id="hp-cari"
+          type="text"
+          placeholder="Cari nama pelanggan / supplier..."
+          class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] pl-9 pr-3.5 py-2 text-xs font-semibold text-[#1C1917]"
+        />
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-tambah-hp" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-white text-xs font-extrabold shadow-xs transition cursor-pointer whitespace-nowrap">
+          {{ icon("plus", "w-3.5 h-3.5") }}
+          <span>Catat Baru</span>
+        </button>
+        <button id="btn-export-hp" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#1C1917] text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
+          {{ icon("download", "w-3.5 h-3.5 text-[#6B6459]") }}
+          <span>CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="hp-status-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+  </section>
+
+  <!-- Daftar Catatan -->
+  <section id="hp-list" class="space-y-2.5"></section>
+</div>
+
+<!-- Modal Tambah Hutang / Piutang -->
+<div id="modal-tambah-hp" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("plus", "w-4 h-4") }}
+      </div>
+      <h3 id="judul-tambah-hp" class="text-base font-extrabold text-[#1C1917]">Catat Baru</h3>
+    </div>
+    <form id="form-tambah-hp" class="space-y-3">
+      <div>
+        <label for="add-hp-jenis" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Jenis</label>
+        <select id="add-hp-jenis" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]">
+          <option value="piutang">Piutang (Kasbon Pelanggan)</option>
+          <option value="hutang">Hutang (Ke Supplier)</option>
+        </select>
+      </div>
+      <div>
+        <label for="add-hp-nama" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nama Pelanggan / Supplier</label>
+        <input id="add-hp-nama" type="text" required maxlength="80" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="add-hp-nominal" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nominal (Rp)</label>
+          <input id="add-hp-nominal" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+        </div>
+        <div>
+          <label for="add-hp-tempo" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Jatuh Tempo</label>
+          <input id="add-hp-tempo" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+        </div>
+      </div>
+      <div>
+        <label for="add-hp-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
+        <input id="add-hp-ket" type="text" maxlength="150" placeholder="Opsional..." class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-tambah-hp" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Bayar Cicilan -->
+<div id="modal-cicilan" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
+        {{ icon("banknote", "w-4 h-4") }}
+      </div>
+      <h3 id="cicilan-judul" class="text-base font-extrabold text-[#1C1917]">Bayar Cicilan</h3>
+    </div>
+    <div id="cicilan-info" class="rounded-xl bg-[#F7F6F2] border border-[#E5E1D8] px-3 py-2 text-xs font-bold text-[#6B6459]"></div>
+    <form id="form-cicilan" class="space-y-3">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="cicilan-nominal" class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Nominal Bayar (Rp)</label>
+          <button id="btn-isi-lunas" type="button" class="text-[11px] font-extrabold text-[#C84B24] hover:underline cursor-pointer">Isi Lunas</button>
+        </div>
+        <input id="cicilan-nominal" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="cicilan-metode" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Metode</label>
+          <select id="cicilan-metode" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2 text-xs font-semibold text-[#1C1917]"></select>
+        </div>
+        <div>
+          <label for="cicilan-tgl" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Tanggal Bayar</label>
+          <input id="cicilan-tgl" type="date" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2 text-xs font-semibold text-[#1C1917]" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-cicilan" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("check", "w-3.5 h-3.5") }}
+          <span>Simpan Bayar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit (Khusus Admin) -->
+<div id="modal-edit-hp" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Catatan</h3>
+    </div>
+    <form id="form-edit-hp" class="space-y-3">
+      <div>
+        <label for="edit-hp-nama" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nama Pihak</label>
+        <input id="edit-hp-nama" type="text" required maxlength="80" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="edit-hp-nominal" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nominal Awal</label>
+          <input id="edit-hp-nominal" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+        </div>
+        <div>
+          <label for="edit-hp-tempo" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Jatuh Tempo</label>
+          <input id="edit-hp-tempo" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+        </div>
+      </div>
+      <div>
+        <label for="edit-hp-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
+        <input id="edit-hp-ket" type="text" maxlength="150" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-hp" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Bukti Pembayaran Cicilan -->
+<div id="modal-bukti-cicilan" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
+        {{ icon("receipt", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Bukti Pembayaran Cicilan</h3>
+    </div>
+    <div id="bukti-box" class="struk-box max-h-64 overflow-y-auto whitespace-pre-wrap"></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button id="btn-bukti-tutup" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Tutup</button>
+      <button id="btn-bukti-salin" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-white border border-[#E5E1D8] hover:bg-[#F7F6F2] text-xs font-extrabold text-[#1C1917] transition cursor-pointer">
+        {{ icon("copy", "w-3.5 h-3.5") }}
+        <span>Salin</span>
+      </button>
+      <button id="btn-bukti-print" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("printer", "w-3.5 h-3.5") }}
+        <span>Print</span>
+      </button>
+      <button id="btn-bukti-share" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("share", "w-3.5 h-3.5") }}
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/hutang.js"></script>
+{% endblock %}

@@ -1,0 +1,134 @@
+{# Halaman Rekap Tutup Kasir harian (uang fisik laci + total QRIS Livin) unik per tanggal WIB. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/tutup.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-4 pb-8">
+  <section class="pos-card p-4 sm:p-5 space-y-3.5">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center shrink-0">
+        {{ icon("wallet", "w-4 h-4") }}
+      </div>
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Rekap Tutup Kasir</h2>
+        <p class="text-[11px] text-[#6B6459]">Cocokkan uang fisik laci &amp; mutasi QRIS Livin' harian.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div>
+        <label for="rekap-tgl" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Tanggal (WIB)</label>
+        <input id="rekap-tgl" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="rekap-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan (Opsional)</label>
+        <input id="rekap-ket" type="text" maxlength="120" placeholder="Tutup kasir jam 21.00" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="rounded-2xl border border-[#BBF7D0] bg-[#ECFDF5] p-3.5 space-y-1.5">
+        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#15803D]">
+          {{ icon("banknote", "w-3.5 h-3.5") }}
+          <span>Uang Fisik di Laci (Rp)</span>
+        </div>
+        <input id="rekap-fisik" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-[#E5E1D8] bg-white px-3 py-2 text-base font-extrabold font-mono text-[#1C1917]" />
+      </div>
+
+      <div class="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 space-y-1.5">
+        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1D4ED8]">
+          {{ icon("qr-code", "w-3.5 h-3.5") }}
+          <span>Total QRIS Livin' (Rp)</span>
+        </div>
+        <input id="rekap-livin" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-[#E5E1D8] bg-white px-3 py-2 text-base font-extrabold font-mono text-[#1C1917]" />
+      </div>
+    </div>
+
+    <button id="btn-preview-rekap" type="button" class="w-full py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#1C1917] inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+      {{ icon("refresh", "w-3.5 h-3.5") }}
+      <span>Hitung &amp; Preview Selisih</span>
+    </button>
+
+    <!-- Preview Rincian Tutup Kasir -->
+    <div id="rekap-preview" class="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB]/80 p-4 space-y-2 text-xs">
+      <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#15803D]">
+        {{ icon("banknote", "w-3.5 h-3.5") }}
+        <span>Rincian Cash</span>
+      </div>
+      <div class="flex justify-between"><span class="text-[#6B6459]">Tunai Tercatat App</span><span id="rp-tunai-app" class="font-extrabold font-mono text-[#1C1917]">Rp 0</span></div>
+      <div class="flex justify-between"><span class="text-[#6B6459]">+ Cicilan Piutang Tunai</span><span id="rp-piutang-tunai" class="font-extrabold font-mono text-[#15803D]">Rp 0</span></div>
+      <div class="flex justify-between"><span class="text-[#6B6459]">− Cicilan Hutang Tunai Laci</span><span id="rp-hutang-laci" class="font-extrabold font-mono text-[#DC2626]">Rp 0</span></div>
+      <div class="flex justify-between border-t border-[#FDE68A] pt-1.5"><span class="font-bold text-[#1C1917]">Kas Tunai Diharapkan</span><span id="rp-kas-diharapkan" class="font-extrabold font-mono text-[#1C1917]">Rp 0</span></div>
+      <div class="flex justify-between"><span class="text-[#6B6459]">Uang Fisik di Laci</span><span id="rp-fisik" class="font-extrabold font-mono text-[#1C1917]">Rp 0</span></div>
+      <div class="flex justify-between"><span class="font-bold text-[#1C1917]">Selisih Kas</span><span id="rp-selisih-kas" class="font-extrabold font-mono">—</span></div>
+
+      <hr class="border-dashed border-[#FCD34D]" />
+      <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#1D4ED8]">
+        {{ icon("qr-code", "w-3.5 h-3.5") }}
+        <span>Rincian QRIS</span>
+      </div>
+      <div class="flex justify-between"><span class="text-[#6B6459]">QRIS Tercatat App (<span id="rp-qris-count">0</span> trx)</span><span id="rp-qris-app" class="font-extrabold font-mono text-[#1D4ED8]">Rp 0</span></div>
+      <div class="flex justify-between"><span class="text-[#6B6459]">Total QRIS Livin'</span><span id="rp-qris-livin" class="font-extrabold font-mono text-[#1C1917]">Rp 0</span></div>
+      <div class="flex justify-between"><span class="font-bold text-[#1C1917]">Selisih QRIS</span><span id="rp-selisih-qris" class="font-extrabold font-mono">—</span></div>
+
+      <hr class="border-dashed border-[#FCD34D]" />
+      <div class="flex justify-between items-center pt-1">
+        <span class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#1C1917]">
+          {{ icon("award", "w-4 h-4 text-[#15803D]") }}
+          <span>OMSET KOTOR</span>
+        </span>
+        <span id="rp-omset-kotor" class="text-lg font-extrabold font-mono text-[#15803D]">Rp 0</span>
+      </div>
+    </div>
+
+    <button id="btn-simpan-rekap" type="button" class="w-full py-3 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+      {{ icon("save", "w-4 h-4") }}
+      <span>Simpan Rekap (Update Jika Tanggal Sama)</span>
+    </button>
+  </section>
+
+  <section class="space-y-2.5">
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Riwayat Rekap Tutup Kasir</h3>
+    <div id="rekap-list" class="space-y-2"></div>
+  </section>
+</div>
+
+<!-- Modal Edit Rekap (Admin) -->
+<div id="modal-edit-rekap" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Rekap Tutup Kasir</h3>
+    </div>
+    <form id="form-edit-rekap" class="space-y-3">
+      <input id="edit-rekap-id" type="hidden" />
+      <div>
+        <label for="edit-rekap-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
+        <input id="edit-rekap-ket" type="text" maxlength="120" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="edit-rekap-fisik" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Uang Fisik di Laci (Rp)</label>
+        <input id="edit-rekap-fisik" type="number" min="0" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="edit-rekap-livin" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Total QRIS Livin' (Rp)</label>
+        <input id="edit-rekap-livin" type="number" min="0" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-rekap" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/tutup.js"></script>
+{% endblock %}

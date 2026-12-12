@@ -1,0 +1,85 @@
+{# Halaman manajemen kasir (koleksi kp_users), khusus role admin. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/users.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div id="users-guard-banner" class="hidden bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-4 text-xs sm:text-sm font-bold text-[#B45309] mb-4 flex items-center gap-2.5">
+  {{ icon("shield", "w-4 h-4") }}
+  <span>Memeriksa hak akses Admin...</span>
+</div>
+
+<div id="users-page-content" class="hidden space-y-4">
+  <section class="pos-card p-4 sm:p-5">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-9 h-9 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center shrink-0">
+        {{ icon("users", "w-5 h-5") }}
+      </div>
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Tambah Kasir Baru</h2>
+        <p class="text-[11px] text-[#6B6459]">PIN 4 digit langsung di-hash di server dan tidak pernah dikirim balik ke browser.</p>
+      </div>
+    </div>
+
+    <form id="form-tambah-kasir" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+      <div>
+        <label for="input-nama-kasir" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nama Kasir</label>
+        <input
+          id="input-nama-kasir"
+          type="text"
+          maxlength="60"
+          required
+          placeholder="Contoh: Budi"
+          class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#1C1917]"
+        />
+      </div>
+      <div>
+        <label for="input-pin-kasir" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">PIN (4 Digit Angka)</label>
+        <input
+          id="input-pin-kasir"
+          type="password"
+          inputmode="numeric"
+          pattern="\d{4}"
+          maxlength="4"
+          required
+          placeholder="1234"
+          class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-mono font-bold text-[#1C1917]"
+        />
+      </div>
+      <button
+        type="submit"
+        class="w-full py-2.5 px-4 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer"
+      >
+        {{ icon("plus", "w-4 h-4") }}
+        <span>Simpan Kasir</span>
+      </button>
+    </form>
+  </section>
+
+  <section class="pos-card p-4 sm:p-5">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Daftar Kasir</h2>
+        <p class="text-[11px] text-[#6B6459]">Kelola status aktif, reset PIN, atau buka kunci salah PIN 5x.</p>
+      </div>
+      <span id="users-count-badge" class="px-2.5 py-1 rounded-full bg-[#F0EEE8] border border-[#E5E1D8] text-[11px] font-extrabold text-[#1C1917]">
+        0 kasir
+      </span>
+    </div>
+
+    <div id="users-empty-state" class="hidden text-center py-10 px-4 border border-dashed border-[#D6D0C4] rounded-2xl bg-[#F7F6F2]">
+      <div class="w-10 h-10 mx-auto rounded-full bg-white border border-[#E5E1D8] text-[#9C9488] flex items-center justify-center mb-2">
+        {{ icon("users", "w-5 h-5") }}
+      </div>
+      <p class="text-sm font-extrabold text-[#1C1917]">Belum ada data kasir</p>
+      <p class="mt-1 text-xs text-[#6B6459]">Tambahkan kasir pertama lewat formulir di atas agar kasir bisa masuk memakai PIN.</p>
+    </div>
+
+    <div id="users-list" class="space-y-2.5"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/users.js"></script>
+{% endblock %}

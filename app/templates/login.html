@@ -1,0 +1,170 @@
+{# Halaman masuk: Tab Kasir (pilih nama + PIN pad 4 digit) dan Tab Admin (Email/Password + Lupa Password). #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/login_page.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="min-h-[86vh] flex flex-col justify-center items-center py-4">
+  <div class="w-full max-w-md pos-card overflow-hidden">
+    <!-- Brand Header -->
+    <div class="px-6 pt-7 pb-5 bg-gradient-to-b from-[#FDF1EC]/70 to-white border-b border-[#E5E1D8] text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#D95F2B] to-[#AE3E1B] text-white flex items-center justify-center shadow-[0_6px_20px_rgba(200,75,36,0.28)] ring-1 ring-black/5">
+        {{ icon("brand", "w-7 h-7") }}
+      </div>
+      <div class="mt-3.5 flex items-center justify-center gap-2">
+        <h1 class="font-logo text-2xl font-extrabold text-[#1C1917] tracking-tight">POSPro</h1>
+        <span class="px-2 py-0.5 rounded-md bg-[#FDF1EC] border border-[#F5CFC1] text-[#C84B24] text-[10px] font-extrabold tracking-wider">v4</span>
+      </div>
+      <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F6F2] border border-[#E5E1D8] text-[11px] font-semibold text-[#6B6459]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>
+        <span>Jam Operasional {{ jam_buka }}–{{ jam_tutup }} WIB</span>
+      </div>
+    </div>
+
+    <!-- Segmented Tab Switcher -->
+    <div class="px-6 pt-4">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F0EEE8] border border-[#E5E1D8]">
+        <button
+          id="tab-btn-kasir"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#C84B24] shadow-sm transition cursor-pointer"
+        >
+          {{ icon("key", "w-4 h-4") }}
+          <span>Masuk Kasir</span>
+        </button>
+        <button
+          id="tab-btn-admin"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-[#6B6459] hover:text-[#1C1917] transition cursor-pointer"
+        >
+          {{ icon("shield", "w-4 h-4") }}
+          <span>Masuk Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel Login Kasir (PIN 4 Digit) -->
+    <section id="panel-kasir" class="p-6 space-y-5">
+      <div>
+        <label for="select-kasir" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#6B6459] mb-2">
+          Pilih Nama Kasir
+        </label>
+        <select
+          id="select-kasir"
+          class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-3 text-sm font-bold text-[#1C1917] transition"
+        >
+          <option value="">Memuat daftar kasir...</option>
+        </select>
+        <p id="kasir-kosong-hint" class="hidden mt-2.5 text-xs text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-3.5 py-2.5 font-medium">
+          Belum ada kasir aktif. Masuk sebagai Admin lalu tambahkan kasir di menu Users.
+        </p>
+      </div>
+
+      <div>
+        <p class="text-center text-xs font-bold text-[#6B6459] mb-2.5">Masukkan PIN 4 Digit</p>
+        <div id="pin-dots" class="flex items-center justify-center gap-4 py-2">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#D6D0C4] bg-white transition-all duration-150"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#D6D0C4] bg-white transition-all duration-150"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#D6D0C4] bg-white transition-all duration-150"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#D6D0C4] bg-white transition-all duration-150"></span>
+        </div>
+        <p id="pin-error-msg" class="hidden text-center text-xs font-bold text-[#DC2626] mt-1.5"></p>
+      </div>
+
+      <div id="pin-pad" class="grid grid-cols-3 gap-2.5">
+        {% for digit in ["1","2","3","4","5","6","7","8","9"] %}
+        <button
+          type="button"
+          data-pin-digit="{{ digit }}"
+          class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:border-[#C84B24] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition cursor-pointer"
+        >
+          {{ digit }}
+        </button>
+        {% endfor %}
+        <button
+          id="btn-pin-clear"
+          type="button"
+          title="Ulangi PIN"
+          class="h-14 rounded-xl border border-[#E5E1D8] bg-white hover:bg-[#F0EEE8] active:scale-[0.97] inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#6B6459] transition cursor-pointer"
+        >
+          {{ icon("refresh", "w-4 h-4") }}
+          <span>Ulang</span>
+        </button>
+        <button
+          type="button"
+          data-pin-digit="0"
+          class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:border-[#C84B24] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition cursor-pointer"
+        >
+          0
+        </button>
+        <button
+          id="btn-pin-backspace"
+          type="button"
+          title="Hapus satu digit"
+          class="h-14 rounded-xl border border-[#E5E1D8] bg-white hover:bg-[#FEF2F2] hover:text-[#DC2626] hover:border-[#FECACA] active:scale-[0.97] inline-flex items-center justify-center gap-1.5 text-xs font-bold text-[#6B6459] transition cursor-pointer"
+        >
+          {{ icon("delete", "w-4 h-4") }}
+          <span>Hapus</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel Login Admin (Firebase Email + Password + Lupa Password) -->
+    <section id="panel-admin" class="hidden p-6 space-y-4">
+      <form id="form-admin-login" class="space-y-4">
+        <div>
+          <label for="admin-email" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#6B6459] mb-1.5">
+            Email Admin
+          </label>
+          <input
+            id="admin-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="admin@warung.id"
+            class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-[#1C1917] transition"
+          />
+        </div>
+        <div>
+          <label for="admin-password" class="block text-[11px] font-extrabold uppercase tracking-wider text-[#6B6459] mb-1.5">
+            Password
+          </label>
+          <input
+            id="admin-password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-[#1C1917] transition"
+          />
+        </div>
+
+        <p id="admin-error-msg" class="hidden text-xs font-bold text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-3 py-2"></p>
+        <p id="admin-info-msg" class="hidden text-xs font-bold text-[#15803D] bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl px-3 py-2"></p>
+
+        <button
+          id="btn-admin-submit"
+          type="submit"
+          class="w-full py-3 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] active:scale-[0.99] text-white text-sm font-extrabold shadow-[0_4px_14px_rgba(200,75,36,0.28)] transition cursor-pointer"
+        >
+          Masuk sebagai Admin
+        </button>
+      </form>
+
+      <div class="pt-1 flex justify-center">
+        <button
+          id="btn-lupa-password"
+          type="button"
+          class="text-xs font-bold text-[#C84B24] hover:underline cursor-pointer"
+        >
+          Lupa Password? Kirim Link Reset ke Email
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/login_page.js"></script>
+{% endblock %}

@@ -1,0 +1,33 @@
+# Variabel lingkungan & rahasia
+.env
+.env.*
+!.env.example
+
+# Kredensial Firebase / Google Cloud / kunci rahasia
+*firebase*.json
+*service-account*.json
+*serviceAccount*.json
+*credentials*.json
+*gcp*.json
+secrets/
+*.pem
+*.key
+
+# Cache & virtual environment Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Build, dependensi & log
+node_modules/
+build/
+dist/
+coverage/
+*.log
+
+# File bawaan macOS
+.DS_Store

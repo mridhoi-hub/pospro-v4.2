@@ -1,0 +1,46 @@
+{# Halaman grid menu POS dengan filter kategori, pencarian, polling 5 detik, dan tombol keranjang. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/menu.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-3.5 pb-16">
+  <!-- Pencarian Menu -->
+  <div class="relative">
+    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9C9488] pointer-events-none">
+      {{ icon("search", "w-4 h-4") }}
+    </span>
+    <input
+      id="input-cari-menu"
+      type="search"
+      placeholder="Cari nama menu atau minuman..."
+      class="w-full rounded-2xl border border-[#E5E1D8] bg-white pl-10 pr-4 py-2.5 text-sm font-medium text-[#1C1917] placeholder:text-[#9C9488] shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition"
+    />
+  </div>
+
+  <!-- Filter Kategori -->
+  <div id="cat-scroll" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+  <!-- Grid Kartu Menu -->
+  <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+</div>
+
+<!-- Tombol Mengambang ke Halaman Kasir -->
+<a
+  id="fab-keranjang"
+  href="/kasir"
+  class="hidden fixed bottom-[72px] left-1/2 -translate-x-1/2 z-40 bg-[#1C1917] hover:bg-[#292524] text-white rounded-full pl-4 pr-3.5 py-2.5 text-xs sm:text-sm font-extrabold shadow-[0_10px_28px_rgba(28,25,23,0.28)] ring-1 ring-white/10 flex items-center gap-3 whitespace-nowrap transition active:scale-95"
+>
+  <span class="inline-flex items-center gap-1.5">
+    {{ icon("shopping-cart", "w-4 h-4 text-[#F59E0B]") }}
+    <span>Pesanan</span>
+  </span>
+  <span id="fab-qty-badge" class="bg-[#C84B24] text-white rounded-full min-w-[22px] h-[22px] px-1.5 text-[11px] font-extrabold inline-flex items-center justify-center">0</span>
+  <span id="fab-total-label" class="font-mono text-xs sm:text-sm text-[#FAF9F5]">Rp 0</span>
+  {{ icon("arrow-right", "w-4 h-4 text-[#9C9488]") }}
+</a>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/menu.js"></script>
+{% endblock %}

@@ -1,0 +1,6 @@
+{
+  "name": "POSPro v4",
+  "description": "Aplikasi kasir warung POSPro v4 berbasis Python FastAPI, Cloud Firestore, dan Firebase Auth.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

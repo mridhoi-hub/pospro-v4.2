@@ -1,0 +1,49 @@
+{# Header atas bertema POSPro v4: logo Playfair Display, jam buka WIB, status printer, & tombol keluar. #}
+{# Di-include oleh base.html pada seluruh halaman selain login. #}
+{% from "partials/icons.html" import icon %}
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#E5E1D8] px-4 py-2.5 flex items-center justify-between gap-3">
+  <div class="flex items-center gap-3 min-w-0">
+    <a href="/menu" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#D95F2B] to-[#AE3E1B] text-white flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(200,75,36,0.28)] ring-1 ring-black/5">
+      {{ icon("brand", "w-5 h-5") }}
+    </a>
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <h1 class="font-logo text-lg sm:text-xl font-extrabold text-[#1C1917] leading-none truncate">POSPro</h1>
+        <span class="hidden xs:inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#FDF1EC] text-[#C84B24] text-[10px] font-extrabold tracking-wide">v4</span>
+      </div>
+      <div class="flex items-center gap-1.5 mt-1">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#15803D] shrink-0"></span>
+        <p class="text-[11px] font-semibold text-[#6B6459] truncate">Buka {{ jam_buka }}–{{ jam_tutup }} WIB</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2 shrink-0">
+    <div id="header-user-info" class="hidden sm:flex items-center gap-2.5 bg-[#F7F6F2] border border-[#E5E1D8] rounded-xl px-3 py-1.5">
+      <div class="text-right">
+        <p id="header-user-nama" class="text-xs font-bold text-[#1C1917] leading-tight">Memuat...</p>
+        <p id="header-user-role" class="text-[9px] font-extrabold text-[#C84B24] tracking-wider uppercase leading-tight mt-0.5">-</p>
+      </div>
+    </div>
+
+    <button
+      id="btBtn"
+      type="button"
+      title="Printer Bluetooth"
+      class="relative flex w-9 h-9 rounded-xl border border-[#E5E1D8] bg-white hover:bg-[#F0EEE8] text-[#6B6459] items-center justify-center transition cursor-pointer"
+    >
+      {{ icon("printer", "w-4 h-4") }}
+      <span id="btStatusDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#15803D] ring-2 ring-white"></span>
+    </button>
+
+    <button
+      id="btn-logout"
+      type="button"
+      title="Keluar dari sesi"
+      class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E1D8] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#DC2626] text-xs font-bold text-[#6B6459] transition cursor-pointer"
+    >
+      {{ icon("log-out", "w-3.5 h-3.5") }}
+      <span class="hidden sm:inline">Keluar</span>
+    </button>
+  </div>
+</header>

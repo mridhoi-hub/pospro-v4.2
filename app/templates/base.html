@@ -1,0 +1,41 @@
+{# Template dasar mobile-first (maks 1024px) untuk seluruh halaman POSPro v4. #}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>{{ judul | default("POSPro v4") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/custom.css" />
+  <script>
+    window.__FIREBASE_CONFIG__ = {{ firebase_web_config | tojson }};
+  </script>
+</head>
+<body class="bg-[#F7F6F2] text-[#1C1917] min-h-screen antialiased selection:bg-[#FDF1EC] selection:text-[#C84B24]">
+  <div class="max-w-[1024px] mx-auto min-h-screen flex flex-col bg-[#F7F6F2]">
+    {% if halaman_aktif != "login" %}
+      {% include "partials/header.html" %}
+    {% endif %}
+
+    <main class="flex-1 px-3.5 sm:px-5 py-4 sm:py-5 pb-28">
+      {% block content %}{% endblock %}
+    </main>
+
+    {% if halaman_aktif != "login" %}
+      {% include "partials/tab.html" %}
+    {% endif %}
+  </div>
+
+  {% include "partials/modal.html" %}
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/static/js/auth.js"></script>
+  {% if halaman_aktif != "login" %}
+  <script type="module" src="/static/js/printer.js"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

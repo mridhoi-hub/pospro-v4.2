@@ -1,0 +1,155 @@
+{# Halaman kalkulator manual (angka di layar * 1000 = Rupiah) dan pembayaran Tunai/QRIS dinamis. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/calculator.js & qris.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-3.5 pb-8">
+  <!-- Layar Kalkulator POS -->
+  <section class="rounded-2xl bg-gradient-to-br from-[#1C1917] to-[#292524] text-white p-4 sm:p-5 shadow-[0_8px_24px_rgba(28,25,23,0.16)] border border-white/10">
+    <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#A8A29E]">
+      <span class="inline-flex items-center gap-1.5">
+        {{ icon("calculator", "w-3.5 h-3.5 text-[#F59E0B]") }}
+        <span>Kalkulator Manual</span>
+      </span>
+      <span class="px-2 py-0.5 rounded-full bg-white/10 text-[#FDE68A]">1 angka = × 1.000</span>
+    </div>
+    <div id="man-display-raw" class="text-xs font-mono font-bold text-[#A8A29E] mt-2">Layar: 0</div>
+    <div id="man-display-rp" class="text-3xl sm:text-4xl font-extrabold font-mono text-white mt-0.5 tracking-tight">Rp 0</div>
+  </section>
+
+  <!-- Keranjang Item Manual -->
+  <section id="man-cart" class="hidden pos-card p-3.5 space-y-2">
+    <div class="flex items-center justify-between">
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6B6459]">
+        {{ icon("shopping-cart", "w-3.5 h-3.5 text-[#C84B24]") }}
+        <span>Daftar Item Manual</span>
+      </span>
+      <span id="man-cart-total" class="text-sm font-extrabold font-mono text-[#C84B24]">Rp 0</span>
+    </div>
+    <div id="man-cart-items" class="divide-y divide-[#E5E1D8]"></div>
+  </section>
+
+  <!-- Input Keterangan & Keypad -->
+  <section class="pos-card p-3.5 sm:p-4 space-y-3">
+    <input
+      id="man-desc"
+      type="text"
+      maxlength="60"
+      placeholder="Keterangan item (opsional, mis. Es Teh + Gorengan)..."
+      class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-medium text-[#1C1917] placeholder:text-[#9C9488]"
+    />
+
+    <div class="grid grid-cols-4 gap-2">
+      {% for d in ["1","2","3"] %}
+      <button type="button" data-numpad="{{ d }}" class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] transition cursor-pointer">{{ d }}</button>
+      {% endfor %}
+      <button id="btn-np-del" type="button" title="Hapus satu digit" class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F0EEE8] hover:bg-[#E5E1D8] active:scale-[0.97] flex items-center justify-center text-[#6B6459] transition cursor-pointer">
+        {{ icon("delete", "w-5 h-5") }}
+      </button>
+
+      {% for d in ["4","5","6"] %}
+      <button type="button" data-numpad="{{ d }}" class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] transition cursor-pointer">{{ d }}</button>
+      {% endfor %}
+      <button id="btn-np-add" type="button" title="Tambah ke daftar item" class="row-span-2 rounded-xl border border-[#F5CFC1] bg-[#FDF1EC] hover:bg-[#FCE2D7] active:scale-[0.97] flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-[#C84B24] transition cursor-pointer">
+        {{ icon("plus", "w-5 h-5") }}
+        <span>Tambah</span>
+      </button>
+
+      {% for d in ["7","8","9"] %}
+      <button type="button" data-numpad="{{ d }}" class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] transition cursor-pointer">{{ d }}</button>
+      {% endfor %}
+
+      <button type="button" data-numpad="0" class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] transition cursor-pointer">0</button>
+      <button type="button" data-numpad="." class="h-14 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] active:bg-[#FDF1EC] active:scale-[0.97] font-mono text-xl font-bold text-[#1C1917] transition cursor-pointer">.</button>
+      <button id="btn-np-clear" type="button" class="h-14 rounded-xl border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] active:scale-[0.97] text-sm font-extrabold text-[#DC2626] transition cursor-pointer">C</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 pt-1">
+      <button id="btn-man-tunai" type="button" class="inline-flex items-center justify-center gap-1.5 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+        {{ icon("banknote", "w-4 h-4") }}
+        <span>Bayar Tunai</span>
+      </button>
+      <button id="btn-man-qris" type="button" class="inline-flex items-center justify-center gap-1.5 py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+        {{ icon("qr-code", "w-4 h-4") }}
+        <span>QRIS</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Bayar Tunai Manual -->
+<div id="modal-man-tunai" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
+        {{ icon("banknote", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Bayar Tunai Manual</h3>
+    </div>
+    <div class="rounded-xl bg-[#F7F6F2] border border-[#E5E1D8] p-3 text-xs space-y-1.5">
+      <div class="flex justify-between gap-2">
+        <span class="text-[#6B6459]">Keterangan</span>
+        <span id="man-tunai-ket" class="font-bold text-[#1C1917] text-right truncate max-w-[180px]">-</span>
+      </div>
+      <div class="flex justify-between text-base font-extrabold pt-1.5 border-t border-[#E5E1D8]">
+        <span class="text-[#1C1917]">Total</span>
+        <span id="man-tunai-total" class="text-[#C84B24] font-mono">Rp 0</span>
+      </div>
+    </div>
+    <div>
+      <label for="man-inp-bayar" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Uang Diterima (Rp)</label>
+      <input id="man-inp-bayar" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-base font-extrabold font-mono text-[#1C1917]" />
+    </div>
+    <div class="rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] px-3.5 py-2.5 flex justify-between items-center text-xs font-extrabold text-[#15803D]">
+      <span>Kembalian</span>
+      <span id="man-kembalian" class="text-sm font-mono">—</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="btn-man-batal-tunai" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+      <button id="btn-man-konfirmasi-tunai" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white shadow-sm transition cursor-pointer">
+        {{ icon("check", "w-3.5 h-3.5") }}
+        <span>Konfirmasi</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Struk Manual -->
+<div id="modal-struk" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
+        {{ icon("receipt", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Struk Pembayaran</h3>
+    </div>
+    <div id="struk-box" class="struk-box max-h-64 overflow-y-auto whitespace-pre-wrap"></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button id="btn-struk-selesai" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">
+        {{ icon("check", "w-3.5 h-3.5") }}
+        <span>Selesai</span>
+      </button>
+      <button id="btn-struk-salin" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-white border border-[#E5E1D8] hover:bg-[#F7F6F2] text-xs font-extrabold text-[#1C1917] transition cursor-pointer">
+        {{ icon("copy", "w-3.5 h-3.5") }}
+        <span>Salin</span>
+      </button>
+      <button id="btn-struk-print" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("printer", "w-3.5 h-3.5") }}
+        <span>Print</span>
+      </button>
+      <button id="btn-struk-share" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("share", "w-3.5 h-3.5") }}
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+{% include "partials/qris_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script type="module" src="/static/js/calculator.js"></script>
+{% endblock %}

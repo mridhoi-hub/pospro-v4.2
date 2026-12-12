@@ -1,0 +1,310 @@
+{# Halaman Laporan: filter periode, CSV, 6 stat card, Piutang/Hutang berjalan, Laba Rugi, 5 grafik, & riwayat. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/report.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-4 pb-8">
+  <!-- Filter Periode & Ekspor CSV -->
+  <section class="pos-card p-4 sm:p-5 space-y-3">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center shrink-0">
+        {{ icon("calendar", "w-4 h-4") }}
+      </div>
+      <h2 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Filter Periode (WIB)</h2>
+    </div>
+    <div id="periode-pills" class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#F0EEE8] border border-[#E5E1D8]">
+      <button type="button" data-periode="hari" class="py-2 rounded-lg bg-[#C84B24] text-white text-xs font-extrabold shadow-xs transition cursor-pointer">Hari Ini</button>
+      <button type="button" data-periode="minggu" class="py-2 rounded-lg text-[#6B6459] hover:text-[#1C1917] text-xs font-extrabold transition cursor-pointer">Minggu Ini</button>
+      <button type="button" data-periode="bulan" class="py-2 rounded-lg text-[#6B6459] hover:text-[#1C1917] text-xs font-extrabold transition cursor-pointer">Bulan Ini</button>
+      <button type="button" data-periode="custom" class="py-2 rounded-lg text-[#6B6459] hover:text-[#1C1917] text-xs font-extrabold transition cursor-pointer">Custom</button>
+    </div>
+    <div id="custom-date-row" class="hidden grid grid-cols-2 gap-2">
+      <div>
+        <label for="lap-dari" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Dari</label>
+        <input id="lap-dari" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="lap-sampai" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Sampai</label>
+        <input id="lap-sampai" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#1C1917]" />
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="btn-export-jual" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#BBF7D0] text-[#15803D] text-xs font-extrabold transition cursor-pointer">
+        {{ icon("download", "w-3.5 h-3.5") }}
+        <span>Export Penjualan</span>
+      </button>
+      <button id="btn-export-beli" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-extrabold transition cursor-pointer">
+        {{ icon("download", "w-3.5 h-3.5") }}
+        <span>Export Pengeluaran</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 6 Stat Cards -->
+  <section class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+    <div class="pos-card p-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Transaksi POS</span>
+        <span class="w-6 h-6 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">{{ icon("shopping-cart", "w-3.5 h-3.5") }}</span>
+      </div>
+      <div id="lap-trx" class="text-lg sm:text-xl font-extrabold font-mono text-[#1D4ED8] mt-1">0</div>
+    </div>
+    <div class="pos-card p-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Omset Kotor</span>
+        <span class="w-6 h-6 rounded-lg bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">{{ icon("award", "w-3.5 h-3.5") }}</span>
+      </div>
+      <div id="lap-omset" class="text-lg sm:text-xl font-extrabold font-mono text-[#15803D] mt-1">Rp 0</div>
+    </div>
+    <div class="pos-card p-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Total Cash</span>
+        <span class="w-6 h-6 rounded-lg bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">{{ icon("banknote", "w-3.5 h-3.5") }}</span>
+      </div>
+      <div id="lap-cash" class="text-lg sm:text-xl font-extrabold font-mono text-[#15803D] mt-1">Rp 0</div>
+    </div>
+    <div class="pos-card p-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Total QRIS</span>
+        <span class="w-6 h-6 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">{{ icon("qr-code", "w-3.5 h-3.5") }}</span>
+      </div>
+      <div id="lap-qris" class="text-lg sm:text-xl font-extrabold font-mono text-[#1D4ED8] mt-1">Rp 0</div>
+    </div>
+    <div class="pos-card p-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Pengeluaran</span>
+        <span class="w-6 h-6 rounded-lg bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center">{{ icon("shopping-bag", "w-3.5 h-3.5") }}</span>
+      </div>
+      <div id="lap-beli" class="text-lg sm:text-xl font-extrabold font-mono text-[#DC2626] mt-1">Rp 0</div>
+    </div>
+    <div class="pos-card p-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Laba Bersih</span>
+        <span class="w-6 h-6 rounded-lg bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">{{ icon("trending-up", "w-3.5 h-3.5") }}</span>
+      </div>
+      <div id="lap-laba" class="text-lg sm:text-xl font-extrabold font-mono text-[#1C1917] mt-1">Rp 0</div>
+    </div>
+  </section>
+
+  <!-- Ringkasan Piutang & Hutang Berjalan -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <a href="/hutang" class="pos-card p-3.5 hover:border-[#1D4ED8] transition block group">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">
+          {{ icon("book-open", "w-3.5 h-3.5 text-[#1D4ED8]") }}
+          <span>Piutang Berjalan</span>
+        </span>
+        <span id="lap-piutang-late" class="hidden text-[10px] font-extrabold text-[#DC2626]"></span>
+      </div>
+      <div id="lap-piutang-total" class="text-base font-extrabold font-mono text-[#1D4ED8] mt-1">Rp 0</div>
+      <div id="lap-piutang-meta" class="text-[11px] font-semibold text-[#6B6459] group-hover:text-[#1D4ED8] transition">0 kasbon aktif →</div>
+    </a>
+    <a href="/hutang" class="pos-card p-3.5 hover:border-[#C84B24] transition block group">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">
+          {{ icon("receipt", "w-3.5 h-3.5 text-[#C84B24]") }}
+          <span>Hutang Berjalan</span>
+        </span>
+        <span id="lap-hutang-late" class="hidden text-[10px] font-extrabold text-[#DC2626]"></span>
+      </div>
+      <div id="lap-hutang-total" class="text-base font-extrabold font-mono text-[#C84B24] mt-1">Rp 0</div>
+      <div id="lap-hutang-meta" class="text-[11px] font-semibold text-[#6B6459] group-hover:text-[#C84B24] transition">0 hutang supplier aktif →</div>
+    </a>
+  </section>
+
+  <!-- Laporan Laba Rugi -->
+  <section class="space-y-2">
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Laporan Laba Rugi</h3>
+    <div id="laba-rugi-card" class="pos-card overflow-hidden"></div>
+  </section>
+
+  <!-- 5 Grafik Analitik -->
+  <section class="space-y-2.5">
+    <div class="flex items-center gap-1.5 px-1">
+      {{ icon("bar-chart", "w-4 h-4 text-[#C84B24]") }}
+      <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488]">Grafik Penjualan</h3>
+    </div>
+    <div id="chart-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <button type="button" data-chart="omset" class="shrink-0 px-3.5 py-1.5 rounded-full bg-[#C84B24] text-white text-xs font-extrabold shadow-xs transition cursor-pointer">Omset</button>
+      <button type="button" data-chart="trx" class="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F0EEE8] hover:bg-[#E5E1D8] text-[#6B6459] text-xs font-extrabold transition cursor-pointer">Transaksi</button>
+      <button type="button" data-chart="metode" class="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F0EEE8] hover:bg-[#E5E1D8] text-[#6B6459] text-xs font-extrabold transition cursor-pointer">Cash vs QRIS</button>
+      <button type="button" data-chart="menu" class="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F0EEE8] hover:bg-[#E5E1D8] text-[#6B6459] text-xs font-extrabold transition cursor-pointer">Menu Terlaris</button>
+      <button type="button" data-chart="jam" class="shrink-0 px-3.5 py-1.5 rounded-full bg-[#F0EEE8] hover:bg-[#E5E1D8] text-[#6B6459] text-xs font-extrabold transition cursor-pointer">Jam Sibuk</button>
+    </div>
+    <div id="chart-card" class="pos-card p-3.5 sm:p-4">
+      <canvas id="main-chart" height="190"></canvas>
+      <p id="chart-empty" class="hidden py-10 text-center text-xs font-bold text-[#9C9488]">Belum ada data transaksi untuk periode ini.</p>
+    </div>
+    <div id="menu-terlaris-wrap" class="hidden space-y-2"></div>
+  </section>
+
+  <!-- 3 Daftar Riwayat -->
+  <section class="space-y-2">
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">History Penjualan POS</h3>
+    <div id="lap-jual-list" class="space-y-2"></div>
+  </section>
+
+  <section class="space-y-2">
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Rekap Tutup Kasir</h3>
+    <div id="lap-rekap-list" class="space-y-2"></div>
+  </section>
+
+  <section class="space-y-2">
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">History Pengeluaran</h3>
+    <div id="lap-beli-list" class="space-y-2"></div>
+  </section>
+</div>
+
+<!-- Modal Edit Jual (Admin) -->
+<div id="modal-edit-jual" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Transaksi POS</h3>
+    </div>
+    <form id="form-edit-jual" class="space-y-3">
+      <input id="edit-jual-id" type="hidden" />
+      <div>
+        <label for="edit-jual-label" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan Item</label>
+        <input id="edit-jual-label" type="text" required maxlength="200" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="edit-jual-total" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Total (Rp)</label>
+          <input id="edit-jual-total" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+        </div>
+        <div>
+          <label for="edit-jual-metode" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Metode</label>
+          <select id="edit-jual-metode" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2 text-xs font-semibold text-[#1C1917]">
+            <option value="tunai">Tunai</option>
+            <option value="qris">QRIS</option>
+            <option value="tunai-manual">Tunai Manual</option>
+            <option value="qris-manual">QRIS Manual</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-jual" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Rekap (Admin) -->
+<div id="modal-edit-rekap" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Rekap</h3>
+    </div>
+    <form id="form-edit-rekap" class="space-y-3">
+      <input id="edit-rekap-id" type="hidden" />
+      <div>
+        <label for="edit-rekap-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
+        <input id="edit-rekap-ket" type="text" required maxlength="120" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="edit-rekap-fisik" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Uang Fisik Laci (Rp)</label>
+        <input id="edit-rekap-fisik" type="number" min="0" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="edit-rekap-livin" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Total QRIS Livin (Rp)</label>
+        <input id="edit-rekap-livin" type="number" min="0" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-rekap" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Edit Pengeluaran (Admin) -->
+<div id="modal-edit-beli" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Pengeluaran</h3>
+    </div>
+    <form id="form-edit-beli" class="space-y-3">
+      <input id="edit-beli-id" type="hidden" />
+      <div>
+        <label for="edit-beli-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
+        <input id="edit-beli-ket" type="text" required maxlength="100" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="edit-beli-kat" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Kategori</label>
+          <select id="edit-beli-kat" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2 text-xs font-semibold text-[#1C1917]">
+            <option value="Bahan Baku">Bahan Baku</option>
+            <option value="Operasional">Operasional</option>
+            <option value="Peralatan">Peralatan</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label for="edit-beli-nom" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nominal (Rp)</label>
+          <input id="edit-beli-nom" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-beli" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Cetak Ulang Struk -->
+<div id="modal-struk" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
+        {{ icon("receipt", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Cetak Ulang Struk</h3>
+    </div>
+    <div id="struk-box" class="struk-box max-h-64 overflow-y-auto whitespace-pre-wrap"></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button id="btn-struk-selesai" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">
+        {{ icon("check", "w-3.5 h-3.5") }}
+        <span>Tutup</span>
+      </button>
+      <button id="btn-struk-salin" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-white border border-[#E5E1D8] hover:bg-[#F7F6F2] text-xs font-extrabold text-[#1C1917] transition cursor-pointer">
+        {{ icon("copy", "w-3.5 h-3.5") }}
+        <span>Salin</span>
+      </button>
+      <button id="btn-struk-print" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("printer", "w-3.5 h-3.5") }}
+        <span>Print</span>
+      </button>
+      <button id="btn-struk-share" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("share", "w-3.5 h-3.5") }}
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script type="module" src="/static/js/report.js"></script>
+{% endblock %}

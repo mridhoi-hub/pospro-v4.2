@@ -1,0 +1,35 @@
+{# Navigasi tab bawah mobile-first; menu Users & Atur disembunyikan untuk role kasir. #}
+{# Di-include oleh base.html pada halaman terautentikasi. #}
+{% from "partials/icons.html" import icon %}
+{% set nav_items = [
+  ("/menu", "menu", "utensils", "Menu", false),
+  ("/manual", "manual", "calculator", "Manual", false),
+  ("/kasir", "kasir", "shopping-cart", "Kasir", false),
+  ("/beli", "beli", "shopping-bag", "Beli", false),
+  ("/tutup", "tutup", "wallet", "Tutup", false),
+  ("/hutang", "hutang", "book-open", "Hutang", false),
+  ("/laporan", "laporan", "bar-chart", "Laporan", false),
+  ("/users", "users", "users", "Users", true),
+  ("/atur", "atur", "settings", "Atur", true),
+] %}
+<nav
+  aria-label="Navigasi utama"
+  class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E5E1D8] shadow-[0_-4px_20px_rgba(28,25,23,0.05)]"
+>
+  <div class="max-w-[1024px] mx-auto px-2 py-1.5 flex items-center justify-start sm:justify-around gap-1 overflow-x-auto no-scrollbar">
+    {% for href, key, ic, label, admin_only in nav_items %}
+      {% set active = halaman_aktif == key %}
+      <a
+        href="{{ href }}"
+        {% if admin_only %}data-admin-only="true"{% endif %}
+        class="group relative flex flex-col items-center justify-center gap-0.5 min-w-[58px] sm:min-w-[70px] px-2.5 py-1.5 rounded-xl whitespace-nowrap transition {{ 'bg-[#FDF1EC] text-[#C84B24]' if active else 'text-[#6B6459] hover:bg-[#F0EEE8] hover:text-[#1C1917]' }}"
+      >
+        {{ icon(ic, "w-[18px] h-[18px] transition-transform group-active:scale-90") }}
+        <span class="text-[10px] leading-tight {{ 'font-extrabold' if active else 'font-semibold' }}">{{ label }}</span>
+        {% if active %}
+          <span class="absolute top-0.5 w-4 h-0.5 rounded-full bg-[#C84B24]"></span>
+        {% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</nav>

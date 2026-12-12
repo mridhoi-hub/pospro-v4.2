@@ -1,0 +1,197 @@
+{# Halaman keranjang kasir: draft tahan pesanan (kp_draft), catatan item, bayar tunai/QRIS/kasbon, & struk. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/cart.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-4 pb-64">
+  <!-- Bar Draft Tahan Pesanan (kp_draft, polling 5 detik) -->
+  <section id="hold-bar" class="hidden pos-card p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2.5">
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6B6459]">
+        {{ icon("pause", "w-3.5 h-3.5 text-[#D97706]") }}
+        <span>Draft Pesanan Ditahan</span>
+      </span>
+      <span class="text-[10px] font-semibold text-[#9C9488]">Sinkron otomatis tiap 5 detik</span>
+    </div>
+    <div id="hold-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+  </section>
+
+  <!-- Daftar Item Keranjang -->
+  <section id="cart-list" class="space-y-2.5"></section>
+</div>
+
+<!-- Panel Pembayaran Bawah -->
+<div id="cart-bot" class="hidden fixed bottom-[58px] left-0 right-0 z-30">
+  <div class="max-w-[1024px] mx-auto bg-white/95 backdrop-blur-md border-t border-[#E5E1D8] px-4 py-3.5 shadow-[0_-8px_28px_rgba(28,25,23,0.08)] space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Total Tagihan</div>
+        <div id="tot-amt" class="text-xl sm:text-2xl font-extrabold text-[#C84B24] font-mono leading-tight">Rp 0</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-buka-tahan"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] text-xs font-extrabold transition cursor-pointer"
+        >
+          {{ icon("pause", "w-3.5 h-3.5") }}
+          <span>Tahan</span>
+        </button>
+        <button
+          id="btn-bayar-kasbon"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#1C1917] text-xs font-extrabold transition cursor-pointer"
+        >
+          {{ icon("book-open", "w-3.5 h-3.5 text-[#6B6459]") }}
+          <span>Kasbon</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F0EEE8] border border-[#E5E1D8]">
+      <button id="btn-metode-tunai" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#C84B24] text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+        {{ icon("banknote", "w-4 h-4") }}
+        <span>Tunai</span>
+      </button>
+      <button id="btn-metode-qris" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg text-[#6B6459] hover:text-[#1C1917] text-xs font-extrabold transition cursor-pointer">
+        {{ icon("qr-code", "w-4 h-4") }}
+        <span>QRIS</span>
+      </button>
+    </div>
+
+    <div id="section-tunai" class="space-y-1.5">
+      <div class="flex gap-2">
+        <div class="relative flex-1">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#9C9488]">Rp</span>
+          <input
+            id="inp-bayar"
+            type="number"
+            min="0"
+            placeholder="0"
+            class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] pl-9 pr-14 py-2.5 text-sm font-bold font-mono text-[#1C1917]"
+          />
+          <button
+            id="btn-uang-pas"
+            type="button"
+            class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg bg-white border border-[#E5E1D8] hover:border-[#C84B24] text-[10px] font-extrabold text-[#6B6459] hover:text-[#C84B24] transition cursor-pointer"
+          >
+            Pas
+          </button>
+        </div>
+        <button id="btn-bayar-tunai" type="button" class="px-5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] disabled:opacity-50 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+          BAYAR
+        </button>
+      </div>
+      <div class="flex items-center justify-between text-xs px-0.5">
+        <span class="font-bold text-[#9C9488] uppercase tracking-wider text-[10px]">Kembalian</span>
+        <span id="kem-val" class="font-extrabold font-mono text-[#15803D]">—</span>
+      </div>
+    </div>
+
+    <div id="section-qris" class="hidden space-y-1.5">
+      <button id="btn-bayar-qris" type="button" class="w-full py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+        {{ icon("qr-code", "w-4 h-4") }}
+        <span>Tampilkan QRIS Dinamis</span>
+      </button>
+      <p class="text-[11px] text-center text-[#9C9488] font-medium">Nominal tagihan otomatis terisi ke QRIS dinamis saat ditampilkan.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tahan Pesanan -->
+<div id="modal-tahan" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#FFFBEB] text-[#D97706] flex items-center justify-center">
+        {{ icon("pause", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Tahan Pesanan</h3>
+    </div>
+    <p class="text-xs text-[#6B6459]">Draft disimpan di cloud agar kasir lain dapat melihat atau melanjutkannya.</p>
+    <input
+      id="input-hold-label"
+      type="text"
+      maxlength="40"
+      placeholder="Contoh: Meja 3 / Pak Budi"
+      class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#1C1917]"
+    />
+    <div id="hold-preview" class="rounded-xl bg-[#F7F6F2] border border-[#E5E1D8] p-3 text-xs space-y-1 max-h-40 overflow-y-auto text-[#1C1917]"></div>
+    <div class="flex justify-end gap-2 pt-1">
+      <button id="btn-batal-tahan" type="button" class="px-4 py-2 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-bold text-[#6B6459] transition cursor-pointer">Batal</button>
+      <button id="btn-simpan-tahan" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-xs font-extrabold text-white shadow-sm transition cursor-pointer">
+        {{ icon("pause", "w-3.5 h-3.5") }}
+        <span>Tahan Sekarang</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Hook Kasbon -->
+<div id="modal-kasbon" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("book-open", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Bayar Nanti (Kasbon)</h3>
+    </div>
+    <form id="form-kasbon" class="space-y-3">
+      <div>
+        <label for="kasbon-nama" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nama Pelanggan</label>
+        <input id="kasbon-nama" type="text" required maxlength="60" placeholder="Contoh: Pak Slamet" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="kasbon-tempo" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Jatuh Tempo (Opsional)</label>
+        <input id="kasbon-tempo" type="date" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="kasbon-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Catatan</label>
+        <input id="kasbon-ket" type="text" maxlength="120" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-batal-kasbon" type="button" class="px-4 py-2 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-bold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white shadow-sm transition cursor-pointer">Catat Kasbon</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Struk Pembayaran -->
+<div id="modal-struk" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center">
+        {{ icon("receipt", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Struk Pembayaran</h3>
+    </div>
+    <div id="struk-box" class="struk-box max-h-64 overflow-y-auto whitespace-pre-wrap"></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button id="btn-struk-selesai" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">
+        {{ icon("check", "w-3.5 h-3.5") }}
+        <span>Selesai</span>
+      </button>
+      <button id="btn-struk-salin" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-white border border-[#E5E1D8] hover:bg-[#F7F6F2] text-xs font-extrabold text-[#1C1917] transition cursor-pointer">
+        {{ icon("copy", "w-3.5 h-3.5") }}
+        <span>Salin</span>
+      </button>
+      <button id="btn-struk-print" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("printer", "w-3.5 h-3.5") }}
+        <span>Print</span>
+      </button>
+      <button id="btn-struk-share" type="button" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white transition cursor-pointer">
+        {{ icon("share", "w-3.5 h-3.5") }}
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+{% include "partials/qris_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script type="module" src="/static/js/cart.js"></script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{# Modal konfirmasi dan dialog umum pengganti window.alert / window.confirm. #}
+{# Di-include oleh base.html dan dikendalikan oleh utils.js. #}
+{% from "partials/icons.html" import icon %}
+<div
+  id="app-modal-backdrop"
+  class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="app-modal-title"
+>
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 animate-toast">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center shrink-0">
+        {{ icon("alert-circle", "w-5 h-5") }}
+      </div>
+      <div class="min-w-0 flex-1">
+        <h3 id="app-modal-title" class="text-base font-extrabold text-[#1C1917]">Konfirmasi</h3>
+        <p id="app-modal-message" class="mt-1.5 text-xs sm:text-sm text-[#6B6459] leading-relaxed"></p>
+      </div>
+    </div>
+    <div class="mt-5 flex items-center justify-end gap-2">
+      <button
+        id="app-modal-cancel"
+        type="button"
+        class="px-4 py-2 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] text-xs font-bold text-[#6B6459] hover:bg-[#F0EEE8] transition cursor-pointer"
+      >
+        Batal
+      </button>
+      <button
+        id="app-modal-confirm"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-xs font-extrabold text-white shadow-sm transition cursor-pointer"
+      >
+        Ya, Lanjutkan
+      </button>
+    </div>
+  </div>
+</div>

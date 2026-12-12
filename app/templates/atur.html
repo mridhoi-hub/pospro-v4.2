@@ -1,0 +1,242 @@
+{# Halaman Pengaturan Admin: Profil warung, modal mati, layout struk, printer Bluetooth, kategori & menu. #}
+{# Dirender oleh pages.py dan dikontrol oleh static/js/atur.js + atur_menu.js. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<div class="space-y-4 pb-8">
+  <!-- Profil Warung & Modal Mati -->
+  <section class="pos-card p-4 sm:p-5 space-y-4">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center shrink-0">
+        {{ icon("store", "w-4 h-4") }}
+      </div>
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Profil Warung &amp; Modal Mati</h2>
+        <p class="text-[11px] text-[#6B6459]">Informasi utama yang tampil pada struk dan perhitungan modal.</p>
+      </div>
+    </div>
+
+    <form id="form-profil" class="space-y-3.5">
+      <div>
+        <label for="s-nama" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nama Warung</label>
+        <input id="s-nama" type="text" required maxlength="80" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div>
+        <label for="s-alamat" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Alamat</label>
+        <input id="s-alamat" type="text" maxlength="150" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="s-ucapan" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Ucapan Struk</label>
+          <input id="s-ucapan" type="text" maxlength="120" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-semibold text-[#1C1917]" />
+        </div>
+        <div>
+          <label for="s-modal" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Modal Mati (Rp)</label>
+          <input id="s-modal" type="number" min="0" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-sm font-bold font-mono text-[#1C1917]" />
+        </div>
+      </div>
+
+      <!-- Layout Struk Printer -->
+      <div class="border-t border-[#E5E1D8] pt-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            {{ icon("receipt", "w-4 h-4 text-[#C84B24]") }}
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1C1917]">Layout Struk &amp; Printer</h3>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-[#F0EEE8] text-[10px] font-bold text-[#6B6459]">ESC/POS Universal</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1.5">Lebar Kertas</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="p-opt-58" type="button" data-lebar="58" class="py-2 rounded-xl border border-[#C84B24] bg-[#C84B24] text-white text-xs font-extrabold cursor-pointer transition">58mm</button>
+              <button id="p-opt-80" type="button" data-lebar="80" class="py-2 rounded-xl border border-[#E5E1D8] bg-[#F0EEE8] text-[#6B6459] text-xs font-extrabold cursor-pointer transition">80mm</button>
+            </div>
+          </div>
+          <div>
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1.5">Ukuran Font</span>
+            <div class="grid grid-cols-3 gap-1">
+              <button id="p-font-small" type="button" data-font="small" class="py-2 rounded-xl border border-[#E5E1D8] bg-[#F0EEE8] text-[#6B6459] text-xs font-extrabold cursor-pointer transition">S</button>
+              <button id="p-font-medium" type="button" data-font="medium" class="py-2 rounded-xl border border-[#C84B24] bg-[#C84B24] text-white text-xs font-extrabold cursor-pointer transition">M</button>
+              <button id="p-font-large" type="button" data-font="large" class="py-2 rounded-xl border border-[#E5E1D8] bg-[#F0EEE8] text-[#6B6459] text-xs font-extrabold cursor-pointer transition">L</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1.5">Mode Kompatibilitas Bluetooth</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="p-ble-universal" type="button" data-ble-mode="universal" class="py-2 rounded-xl border border-[#C84B24] bg-[#C84B24] text-white text-xs font-extrabold cursor-pointer transition">Universal (Semua Merk)</button>
+              <button id="p-ble-fast" type="button" data-ble-mode="fast" class="py-2 rounded-xl border border-[#E5E1D8] bg-[#F0EEE8] text-[#6B6459] text-xs font-extrabold cursor-pointer transition">Cepat (Modern)</button>
+            </div>
+          </div>
+          <div>
+            <label for="p-feed" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1.5">Jarak Kertas Akhir (Feed Baris)</label>
+            <select id="p-feed" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-xs font-bold text-[#1C1917]">
+              <option value="1">1 baris (Hemat kertas)</option>
+              <option value="2">2 baris (Rapat)</option>
+              <option value="3" selected>3 baris (Standar - Disarankan)</option>
+              <option value="4">4 baris (Longgar)</option>
+              <option value="5">5 baris (Ekstra)</option>
+              <option value="6">6 baris</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="s-logo" type="text" maxlength="80" placeholder="Logo / Judul Toko Struk" class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#1C1917]" />
+          <input id="s-subheader" type="text" maxlength="150" placeholder="Sub Header (WA/Alamat/IG)" class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#1C1917]" />
+          <input id="s-footer" type="text" maxlength="120" placeholder="Footer / Promo Struk" class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#1C1917]" />
+        </div>
+
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-[#6B6459] pt-0.5">
+          <label class="flex items-center gap-2 cursor-pointer"><input id="p-show-waktu" type="checkbox" class="w-4 h-4 accent-[#C84B24] rounded" /> Waktu</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="p-show-kasir" type="checkbox" class="w-4 h-4 accent-[#C84B24] rounded" /> Nama Kasir</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="p-show-metode" type="checkbox" class="w-4 h-4 accent-[#C84B24] rounded" /> Metode Bayar</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="p-show-notes" type="checkbox" class="w-4 h-4 accent-[#C84B24] rounded" /> Catatan Item</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="p-autocut" type="checkbox" class="w-4 h-4 accent-[#C84B24] rounded" /> Auto-Cut Cutter</label>
+        </div>
+
+        <div class="rounded-2xl bg-[#F0EEE8]/70 p-4 border border-[#E5E1D8]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488]">Preview Struk Thermal</span>
+            <span id="preview-lebar-badge" class="text-[10px] font-mono font-bold text-[#6B6459]">58mm · 32 kolom</span>
+          </div>
+          <div class="flex justify-center overflow-x-auto">
+            <pre id="print-preview-box" class="bg-white border border-[#D6D0C4] rounded-lg px-3.5 py-4 font-mono text-[#1C1917] shadow-sm whitespace-pre leading-snug"></pre>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+        {{ icon("save", "w-4 h-4") }}
+        <span>Simpan Pengaturan Warung &amp; Struk</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Printer Bluetooth Universal -->
+  <section class="pos-card p-4 sm:p-5 space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center shrink-0">
+          {{ icon("bluetooth", "w-5 h-5") }}
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold text-[#1C1917]">Printer Bluetooth Eksternal (Universal)</h3>
+          <p id="btInfo" class="text-xs font-bold text-[#6B6459] mt-0.5 truncate">Belum terhubung</p>
+          <p id="btSub" class="text-[11px] text-[#9C9488]">Mendukung semua merk BLE (Epson, Xprinter, Zjiang, Panda, Iware, RPP, dll)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btTestBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#1C1917] text-xs font-extrabold transition cursor-pointer">
+          {{ icon("printer", "w-3.5 h-3.5 text-[#6B6459]") }}
+          <span>Test Cetak</span>
+        </button>
+        <button id="btConnBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-extrabold shadow-sm transition cursor-pointer">HUBUNGKAN</button>
+      </div>
+    </div>
+    <p class="text-[11px] text-[#6B6459] bg-[#F7F6F2] border border-[#E5E1D8] rounded-xl px-3 py-2">
+      <strong>Tips Multi-Merk:</strong> Untuk printer Bluetooth BLE, ketuk <em>HUBUNGKAN</em> lalu pilih nama printer Anda (tidak dibatasi merk tertentu). Untuk printer USB, Wi-Fi, atau Bluetooth Klasik (SPP), tombol <em>Print</em> pada struk otomatis membuka cetak sistem/browser sesuai ukuran 58mm/80mm.
+    </p>
+  </section>
+
+  <!-- Kelola Kategori -->
+  <section class="pos-card p-4 sm:p-5 space-y-3">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center shrink-0">
+        {{ icon("tag", "w-4 h-4") }}
+      </div>
+      <h3 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Kelola Kategori Menu</h3>
+    </div>
+    <div id="cat-manage-list" class="flex flex-wrap gap-2"></div>
+    <form id="form-tambah-kat" class="flex gap-2">
+      <input id="inp-kat-baru" type="text" required maxlength="40" placeholder="Nama kategori baru..." class="flex-1 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-xs font-semibold text-[#1C1917]" />
+      <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#C84B24] hover:bg-[#AE3E1B] text-white text-xs font-extrabold inline-flex items-center gap-1 transition cursor-pointer">
+        {{ icon("plus", "w-3.5 h-3.5") }}
+        <span>Tambah</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Kelola Menu & Emoji Picker -->
+  <section class="pos-card p-4 sm:p-5 space-y-3.5">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#15803D] flex items-center justify-center shrink-0">
+        {{ icon("utensils", "w-4 h-4") }}
+      </div>
+      <h3 class="text-sm sm:text-base font-extrabold text-[#1C1917]">Kelola Menu</h3>
+    </div>
+    <div id="menu-manage-list" class="space-y-2"></div>
+
+    <form id="form-tambah-menu" class="border-t border-[#E5E1D8] pt-3.5 space-y-2.5">
+      <div class="text-xs font-extrabold text-[#6B6459] flex items-center gap-1.5">
+        {{ icon("plus", "w-3.5 h-3.5 text-[#15803D]") }}
+        <span>Tambah Menu Baru</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-pilih-ikon" type="button" title="Pilih ikon menu" class="w-12 h-11 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#FDF1EC] text-2xl flex items-center justify-center transition cursor-pointer">🍽️</button>
+        <input id="add-menu-ikon" type="hidden" value="🍽️" />
+        <input id="add-menu-nama" type="text" required maxlength="80" placeholder="Nama menu..." class="flex-1 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3.5 py-2.5 text-xs font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="add-menu-harga" type="number" min="1" required placeholder="Harga (Rp)" class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2.5 text-xs font-bold font-mono text-[#1C1917]" />
+        <select id="add-menu-kat" class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2.5 text-xs font-semibold text-[#1C1917]"></select>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer">
+        {{ icon("plus", "w-4 h-4") }}
+        <span>Simpan Menu Baru</span>
+      </button>
+    </form>
+  </section>
+</div>
+
+<!-- Modal Edit Menu -->
+<div id="modal-edit-menu" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
+        {{ icon("edit", "w-4 h-4") }}
+      </div>
+      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Menu</h3>
+    </div>
+    <form id="form-edit-menu" class="space-y-3">
+      <input id="edit-menu-id" type="hidden" />
+      <div class="flex items-center gap-2">
+        <button id="btn-edit-ikon" type="button" class="w-12 h-11 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] text-2xl flex items-center justify-center cursor-pointer">🍽️</button>
+        <input id="edit-menu-ikon" type="hidden" />
+        <input id="edit-menu-nama" type="text" required maxlength="80" class="flex-1 rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="edit-menu-harga" type="number" min="1" required class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
+        <select id="edit-menu-kat" class="rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2 text-xs font-semibold text-[#1C1917]"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-batal-edit-menu" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
+        <button type="submit" class="py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white inline-flex items-center justify-center gap-1.5 transition cursor-pointer">
+          {{ icon("save", "w-3.5 h-3.5") }}
+          <span>Simpan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Emoji Picker -->
+<div id="modal-emoji" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-xs p-4 space-y-3 animate-toast">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-extrabold text-[#1C1917]">Pilih Ikon Menu</h3>
+      <button id="btn-tutup-emoji" type="button" class="text-xs font-extrabold text-[#6B6459] hover:text-[#1C1917] cursor-pointer">Tutup</button>
+    </div>
+    <div id="emoji-grid" class="grid grid-cols-6 gap-2"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/atur.js"></script>
+{% endblock %}
