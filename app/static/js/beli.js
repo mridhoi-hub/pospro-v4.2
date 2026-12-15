@@ -1,4 +1,4 @@
-// Pengendali halaman Pengeluaran (Beli): input multi-baris, opsi hutang, riwayat, & edit/hapus admin.
+// Pengendali halaman Pengeluaran (Beli): input multi-baris, opsi hutang, riwayat per tanggal, & edit/hapus admin.
 // Dimuat oleh templates/beli.html.
 
 import { apiRequest } from "/static/js/api.js";
@@ -145,22 +145,32 @@ function renderRiwayat() {
 
   const groups = new Map();
   state.riwayat.forEach((b) => {
-    if (!groups.has(b.tgl)) {
-      groups.set(b.tgl, {
+    const key = b.tgl || "";
+    if (!groups.has(key)) {
+      groups.set(key, {
         items: [],
-        total: Number(b.total_harian) || 0,
-        count: Number(b.jumlah_harian) || 0,
+        totalItems: 0,
+        backendTotal: typeof b.total_harian === "number" ? b.total_harian : null,
+        backendCount: typeof b.jumlah_harian === "number" ? b.jumlah_harian : null,
       });
     }
-    const group = groups.get(b.tgl);
+    const group = groups.get(key);
     group.items.push(b);
-    if (b.total_harian == null) group.total += Number(b.nominal) || 0;
-    if (b.jumlah_harian == null) group.count += 1;
+    group.totalItems += Number(b.nominal) || 0;
+    if (group.backendTotal == null && typeof b.total_harian === "number") {
+      group.backendTotal = b.total_harian;
+    }
+    if (group.backendCount == null && typeof b.jumlah_harian === "number") {
+      group.backendCount = b.jumlah_harian;
+    }
   });
 
   groups.forEach((group, tgl) => {
     const section = document.createElement("section");
     section.className = "space-y-2";
+
+    const totalHarian = group.backendTotal != null ? group.backendTotal : group.totalItems;
+    const jumlahHarian = group.backendCount != null ? group.backendCount : group.items.length;
 
     const heading = document.createElement("div");
     heading.className = "rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 flex items-center justify-between gap-3";
@@ -172,13 +182,20 @@ function renderRiwayat() {
     date.textContent = tgl ? formatTanggalWib(tgl) : "Tanggal tidak diketahui";
     const count = document.createElement("p");
     count.className = "text-[10px] font-semibold text-[#9C9488] mt-0.5";
-    count.textContent = `${group.count} catatan`;
+    count.textContent = `${jumlahHarian} catatan`;
     dateInfo.append(date, count);
 
-    const dayTotal = document.createElement("div");
-    dayTotal.className = "text-sm font-extrabold font-mono text-[#DC2626] shrink-0";
-    dayTotal.textContent = formatRupiah(group.total);
-    heading.append(dateInfo, dayTotal);
+    const totalBox = document.createElement("div");
+    totalBox.className = "text-right shrink-0";
+    const totalLabel = document.createElement("span");
+    totalLabel.className = "block text-[10px] font-bold text-[#9C9488]";
+    totalLabel.textContent = "Total Tanggal Ini";
+    const dayTotal = document.createElement("span");
+    dayTotal.className = "text-sm font-extrabold font-mono text-[#DC2626]";
+    dayTotal.textContent = formatRupiah(totalHarian);
+    totalBox.append(totalLabel, dayTotal);
+
+    heading.append(dateInfo, totalBox);
     section.appendChild(heading);
 
     group.items.forEach((b) => {
@@ -203,7 +220,7 @@ function renderRiwayat() {
 
       const sub = document.createElement("p");
       sub.className = "text-[11px] text-[#9C9488] font-semibold mt-0.5";
-      sub.textContent = b.kat;
+      sub.textContent = b.nama_pihak ? `${b.kat} · ${b.nama_pihak}` : b.kat;
       info.append(rowTitle, sub);
 
       const nom = document.createElement("span");
