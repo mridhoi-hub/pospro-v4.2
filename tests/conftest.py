@@ -84,15 +84,32 @@ class FakeTransaction:
 class FakeCollectionRef:
     def __init__(self, store: dict[str, dict[str, Any]]) -> None:
         self._store = store
+        self._order_field: str | None = None
+        self._descending = False
+        self._limit: int | None = None
 
     def document(self, doc_id: str | None = None) -> FakeDocumentRef:
         return FakeDocumentRef(self._store, doc_id or uuid.uuid4().hex[:12])
 
-    def order_by(self, field: str) -> FakeCollectionRef:
+    def order_by(self, field: str, direction: str = "ASCENDING") -> FakeCollectionRef:
+        self._order_field = field
+        self._descending = direction == "DESCENDING"
+        return self
+
+    def limit(self, count: int) -> FakeCollectionRef:
+        self._limit = count
         return self
 
     def stream(self) -> list[FakeSnapshot]:
-        return [FakeSnapshot(k, v) for k, v in self._store.items()]
+        documents = list(self._store.items())
+        if self._order_field:
+            documents.sort(
+                key=lambda item: item[1].get(self._order_field, 0),
+                reverse=self._descending,
+            )
+        if self._limit is not None:
+            documents = documents[: self._limit]
+        return [FakeSnapshot(k, v) for k, v in documents]
 
 
 class FakeFirestore:

@@ -32,11 +32,12 @@ class HutangRepo:
 
     def update_hutang(self, hutang_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Perbarui field dokumen hutang lalu kembalikan data terbaru."""
-        if self._repo.get_doc(hutang_id) is None:
+        existing = self._repo.get_doc(hutang_id)
+        if existing is None:
             return None
         if fields:
             self._repo.update_doc(hutang_id, fields)
-        return self._repo.get_doc(hutang_id)
+        return {**existing, **fields, "id": hutang_id}
 
     def delete_hutang(self, hutang_id: str) -> bool:
         """Hapus dokumen hutang berdasarkan ID."""

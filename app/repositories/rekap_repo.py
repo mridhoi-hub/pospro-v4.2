@@ -71,11 +71,12 @@ class RekapRepo:
 
     def update_rekap(self, rekap_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Perbarui rekap berdasarkan ID."""
-        if self._repo.get_doc(rekap_id) is None:
+        existing = self._repo.get_doc(rekap_id)
+        if existing is None:
             return None
         if fields:
             self._repo.update_doc(rekap_id, fields)
-        return self._repo.get_doc(rekap_id)
+        return {**existing, **fields, "id": rekap_id}
 
     def delete_rekap(self, rekap_id: str) -> bool:
         """Hapus rekap berdasarkan ID."""

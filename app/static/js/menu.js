@@ -1,4 +1,4 @@
-// Pengendali halaman grid menu: filter kategori, pencarian, polling 5 detik, dan tambah ke keranjang.
+// Pengendali halaman grid menu: filter kategori, pencarian, dan tambah ke keranjang.
 // Dimuat oleh templates/menu.html.
 
 import { apiRequest } from "/static/js/api.js";
@@ -7,14 +7,11 @@ import { hitungRingkasanCart, loadCart, tambahKeCart } from "/static/js/cart_sto
 import { buatIkon } from "/static/js/icons.js";
 import { formatRupiah, showToast } from "/static/js/utils.js";
 
-const POLLING_MS = 5000;
-
 const state = {
   kategori: [],
   menu: [],
   activeCat: "Semua",
   search: "",
-  timerId: null,
 };
 
 const el = {
@@ -150,7 +147,9 @@ async function mulai() {
   }
   updateFab();
   await muatMenu();
-  state.timerId = window.setInterval(muatMenu, POLLING_MS);
+  window.addEventListener("focus", () => {
+    if (!document.hidden) void muatMenu();
+  });
 }
 
 mulai();

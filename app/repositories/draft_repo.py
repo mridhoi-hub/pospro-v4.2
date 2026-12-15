@@ -7,6 +7,11 @@ import logging
 from typing import Any
 
 from app.repositories.base_repo import BaseFirestoreRepo
+from app.repositories.firestore_access import (
+    firestore_delete,
+    firestore_get,
+    firestore_transaction,
+)
 from app.repositories.firestore_client import get_firestore_db
 
 logger = logging.getLogger(__name__)
@@ -14,33 +19,18 @@ logger = logging.getLogger(__name__)
 
 def _claim_dengan_firestore_tx(db: Any, doc_ref: Any) -> dict[str, Any] | None:
     """Jalankan transaksi atomik Firestore (baca + hapus) agar tidak bisa diambil 2 kasir."""
-    # FakeFirestore di pytest menyediakan run_in_transaction; Firestore asli memakai @firestore.transactional
-    if hasattr(db, "run_in_transaction"):
-        def _fn(tx: Any) -> dict[str, Any] | None:
-            snap = doc_ref.get(transaction=tx)
-            if not snap.exists:
-                return None
-            data = snap.to_dict() or {}
-            data["id"] = snap.id
-            tx.delete(doc_ref)
-            return data
-        return db.run_in_transaction(_fn)
-
-    from firebase_admin import firestore
-
-    transaction = db.transaction()
-
-    @firestore.transactional
-    def _tx_callback(tx: Any) -> dict[str, Any] | None:
-        snap = doc_ref.get(transaction=tx)
+    def claim(tx: Any) -> dict[str, Any] | None:
+        snap = firestore_get(doc_ref, transaction=tx)
         if not snap.exists:
             return None
         data = snap.to_dict() or {}
         data["id"] = snap.id
-        tx.delete(doc_ref)
+        firestore_delete(
+            doc_ref, db=db, collection="kp_draft", transaction=tx
+        )
         return data
 
-    return _tx_callback(transaction)
+    return firestore_transaction(db, claim)
 
 
 class DraftRepo:

@@ -32,11 +32,12 @@ class BeliRepo:
 
     def update_beli(self, beli_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Perbarui field pengeluaran dan kembalikan dokumen terbaru."""
-        if self._repo.get_doc(beli_id) is None:
+        existing = self._repo.get_doc(beli_id)
+        if existing is None:
             return None
         if fields:
             self._repo.update_doc(beli_id, fields)
-        return self._repo.get_doc(beli_id)
+        return {**existing, **fields, "id": beli_id}
 
     def delete_beli(self, beli_id: str) -> bool:
         """Hapus satu catatan pengeluaran."""

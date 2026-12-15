@@ -30,6 +30,14 @@ docker build -t pospro-v4 .
 docker run -p 8000:8000 --env-file .env pospro-v4
 ```
 
+### Cache, refresh, dan metrik Firestore
+
+- Data menu di-cache di memory selama 10 menit, settings 1 jam, dan data semi-dinamis 1 menit. Write melalui repository menginvalidasi cache koleksi; cache dibatasi 256 entry/5.000 dokumen, dan query di atas 1.000 dokumen tidak disimpan.
+- Cache bersifat per proses. Jika deploy dengan banyak worker/instance, invalidasi tidak tersinkron antarproses; gunakan Redis/pub-sub sebelum menaikkan jumlah worker bila konsistensi lintas worker diperlukan.
+- Menu dan draft dimuat saat halaman dibuka dan saat tab kembali aktif, bukan dengan polling. Draft tidak di-cache agar klaim/hapus atomik tetap konsisten.
+- `GET /metrics` hanya untuk admin. Angka bersifat in-memory dan reset ketika proses restart. `total_reads` menghitung dokumen yang dibaca wrapper (satu untuk document get dan jumlah hasil query), bukan tagihan Firestore secara lengkap—index-entry reads, egress, dan metrik konsol Firebase tetap perlu diperiksa terpisah.
+- Cache mengurangi pembacaan berulang, tetapi query riwayat/laporan yang belum dapat dibatasi dengan aman masih membaca koleksi penuh pada cache miss. Normalisasi field tanggal data lama dan migrasi ke query rentang adalah langkah lanjutan untuk memangkas cold-read laporan.
+
 ---
 
 ## 2. Membuka dari HP di Jaringan Wi-Fi yang Sama

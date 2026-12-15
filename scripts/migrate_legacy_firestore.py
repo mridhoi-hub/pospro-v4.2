@@ -13,6 +13,12 @@ from dotenv import load_dotenv
 from firebase_admin import auth as fb_auth
 
 from app.config import WIB_TZ
+from app.repositories.firestore_access import (
+    firestore_delete,
+    firestore_get,
+    firestore_query,
+    firestore_update,
+)
 from app.repositories.firestore_client import get_firestore_db
 
 
@@ -33,28 +39,40 @@ def _parse_tgl_waktu_lama(waktu: str, ts: int) -> str:
 def migrasi_users(db: Any, apply: bool) -> int:
     """Konversi PIN plaintext di kp_users menjadi pin_hash bcrypt lalu hapus field pin."""
     diubah = 0
-    for snap in db.collection("kp_users").stream():
+    for snap in firestore_query(db.collection("kp_users")):
         data = snap.to_dict() or {}
         pin_lama = str(data.get("pin", "")).strip()
         if pin_lama and not data.get("pin_hash"):
             diubah += 1
             print(f"[migrate.users] {snap.id} ({data.get('nama')}): hash PIN -> bcrypt")
             if apply:
-                snap.reference.update({"pin_hash": _hash_pin_bcrypt(pin_lama), "pin": None, "role": "kasir", "aktif": True})
+                firestore_update(
+                    snap.reference,
+                    {
+                        "pin_hash": _hash_pin_bcrypt(pin_lama),
+                        "pin": None,
+                        "role": "kasir",
+                        "aktif": True,
+                    },
+                    db=db,
+                    collection="kp_users",
+                )
     return diubah
 
 
 def migrasi_jual(db: Any, apply: bool) -> int:
     """Isi field tgl (YYYY-MM-DD WIB) untuk dokumen kp_jual lama yang hanya punya waktu/ts."""
     diubah = 0
-    for snap in db.collection("kp_jual").stream():
+    for snap in firestore_query(db.collection("kp_jual")):
         data = snap.to_dict() or {}
         if not data.get("tgl"):
             tgl = _parse_tgl_waktu_lama(str(data.get("waktu", "")), int(data.get("ts", 0) or 0))
             if tgl:
                 diubah += 1
                 if apply:
-                    snap.reference.update({"tgl": tgl})
+                    firestore_update(
+                        snap.reference, {"tgl": tgl}, db=db, collection="kp_jual"
+                    )
     print(f"[migrate.jual] Dokumen perlu backfill tgl: {diubah}")
     return diubah
 
@@ -62,10 +80,10 @@ def migrasi_jual(db: Any, apply: bool) -> int:
 def hapus_admin_cred_lama(db: Any, apply: bool) -> bool:
     """Hapus dokumen berbahaya kp_app/admin_cred peninggalan versi HTML lama."""
     ref = db.collection("kp_app").document("admin_cred")
-    if ref.get().exists:
+    if firestore_get(ref).exists:
         print("[migrate.admin_cred] Ditemukan kp_app/admin_cred -> akan dihapus")
         if apply:
-            ref.delete()
+            firestore_delete(ref, db=db, collection="kp_app")
         return True
     return False
 

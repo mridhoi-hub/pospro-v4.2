@@ -59,7 +59,7 @@ class MenuRepo:
         target_id = str(existing["id"])
         if fields:
             self._menu_repo.update_doc(target_id, fields)
-        return self._menu_repo.get_doc(target_id)
+        return {**existing, **fields, "id": target_id}
 
     def delete_menu(self, menu_id: str) -> bool:
         """Hapus menu dari kp_menu."""

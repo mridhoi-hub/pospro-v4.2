@@ -32,11 +32,12 @@ class PiutangRepo:
 
     def update_piutang(self, piutang_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Perbarui field dokumen piutang lalu kembalikan data terbaru."""
-        if self._repo.get_doc(piutang_id) is None:
+        existing = self._repo.get_doc(piutang_id)
+        if existing is None:
             return None
         if fields:
             self._repo.update_doc(piutang_id, fields)
-        return self._repo.get_doc(piutang_id)
+        return {**existing, **fields, "id": piutang_id}
 
     def delete_piutang(self, piutang_id: str) -> bool:
         """Hapus dokumen piutang berdasarkan ID."""

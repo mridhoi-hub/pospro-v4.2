@@ -35,7 +35,7 @@ class MenuService:
         self._repo = repo or MenuRepo()
 
     def get_bundle(self, hanya_aktif: bool = False) -> MenuBundleResponse:
-        """Ambil daftar kategori dan menu untuk grid kasir & polling 5 detik."""
+        """Ambil daftar kategori dan menu saat layar menu dimuat."""
         kategori = self._repo.get_kategori()
         docs = self._repo.list_menu()
         items = [_ke_menu_item(d) for d in docs]

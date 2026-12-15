@@ -1,4 +1,4 @@
-// Pengendali halaman keranjang kasir: item +/-, catatan, kp_draft polling 5s & ambil atomik, dan bayar.
+// Pengendali halaman keranjang kasir: item +/-, catatan, draft, dan pembayaran.
 // Dimuat oleh templates/kasir.html.
 
 import { apiRequest } from "/static/js/api.js";
@@ -16,7 +16,6 @@ import { pasangEventQrisModal, tampilkanModalQris } from "/static/js/qris.js";
 import { pasangEventStruk, susunTeksStruk } from "/static/js/struk.js";
 import { formatRupiah, showConfirmModal, showToast } from "/static/js/utils.js";
 
-const POLLING_MS = 5000;
 const state = { cart: [], drafts: [], metode: "tunai", lastStrukTxt: "", lastTrx: null, profilStruk: null };
 
 const el = {
@@ -382,7 +381,9 @@ async function mulai() {
     console.warn("[cart.js] Gagal memuat profil struk:", err.message);
   }
   await muatDrafts();
-  window.setInterval(muatDrafts, POLLING_MS);
+  window.addEventListener("focus", () => {
+    if (!document.hidden) void muatDrafts();
+  });
 }
 
 mulai();

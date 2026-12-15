@@ -43,7 +43,7 @@ class KategoriRequest(BaseModel):
 
 
 class MenuBundleResponse(BaseModel):
-    """Respons gabungan kategori dan daftar menu untuk polling 5 detik."""
+    """Respons gabungan kategori dan daftar menu untuk halaman kasir."""
 
     kategori: list[str]
     menu: list[MenuItem]

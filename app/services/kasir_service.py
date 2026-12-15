@@ -92,7 +92,7 @@ class KasirService:
         self._app_repo = app_repo or AppRepo()
 
     def list_drafts(self) -> list[DraftItemResponse]:
-        """Daftar seluruh pesanan yang sedang ditahan (untuk polling 5 detik)."""
+        """Daftar seluruh pesanan yang sedang ditahan saat diminta."""
         return [_ke_draft_response(d) for d in self._draft_repo.list_drafts()]
 
     def tahan_pesanan(self, payload: DraftCreateRequest, user: SessionUser) -> DraftItemResponse:

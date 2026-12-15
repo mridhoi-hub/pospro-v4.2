@@ -32,11 +32,12 @@ class JualRepo:
 
     def update_jual(self, jual_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Perbarui field transaksi penjualan dan kembalikan dokumen terbaru."""
-        if self._repo.get_doc(jual_id) is None:
+        existing = self._repo.get_doc(jual_id)
+        if existing is None:
             return None
         if fields:
             self._repo.update_doc(jual_id, fields)
-        return self._repo.get_doc(jual_id)
+        return {**existing, **fields, "id": jual_id}
 
     def delete_jual(self, jual_id: str) -> bool:
         """Hapus transaksi penjualan berdasarkan ID."""

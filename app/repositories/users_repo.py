@@ -32,11 +32,12 @@ class UsersRepo:
 
     def update_user(self, user_id: str, fields: dict[str, Any]) -> dict[str, Any] | None:
         """Perbarui data kasir lalu kembalikan dokumen terbaru."""
-        if self._repo.get_doc(user_id) is None:
+        existing = self._repo.get_doc(user_id)
+        if existing is None:
             return None
         if fields:
             self._repo.update_doc(user_id, fields)
-        return self._repo.get_doc(user_id)
+        return {**existing, **fields, "id": user_id}
 
     def delete_user(self, user_id: str) -> bool:
         """Hapus kasir berdasarkan ID, kembalikan False jika tidak ditemukan."""

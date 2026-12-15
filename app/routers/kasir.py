@@ -32,7 +32,7 @@ def list_drafts(
     _staff: SessionUser = Depends(require_staff),
     kasir_service: KasirService = Depends(get_kasir_service),
 ) -> list[DraftItemResponse]:
-    """Ambil seluruh pesanan yang ditahan untuk polling 5 detik."""
+    """Ambil seluruh pesanan yang ditahan saat halaman kasir dimuat atau difokuskan."""
     return kasir_service.list_drafts()
 
 

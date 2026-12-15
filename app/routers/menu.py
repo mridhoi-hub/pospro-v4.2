@@ -1,4 +1,4 @@
-# Router API menu & kategori untuk polling 5 detik dan pengelolaan oleh admin.
+# Router API menu & kategori untuk layar kasir dan pengelolaan oleh admin.
 # Dipanggil oleh static/js/menu.js dan halaman setting pada tahap berikutnya.
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def get_menu_bundle(
     _staff: SessionUser = Depends(require_staff),
     menu_service: MenuService = Depends(get_menu_service),
 ) -> MenuBundleResponse:
-    """Ambil kategori dan daftar menu (dipakai grid kasir & polling 5 detik)."""
+    """Ambil kategori dan daftar menu untuk grid kasir."""
     return menu_service.get_bundle(hanya_aktif=hanya_aktif)
 
 
