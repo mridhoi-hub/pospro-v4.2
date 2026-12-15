@@ -1,2 +1,5 @@
 *firebase-adminsdk*.json
 *firebase-adminsdk*.json
+.venv/
+__pycache__/
+*.pyc
