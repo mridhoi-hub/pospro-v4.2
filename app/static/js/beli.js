@@ -143,57 +143,97 @@ function renderRiwayat() {
     return;
   }
 
+  const groups = new Map();
   state.riwayat.forEach((b) => {
-    const card = document.createElement("div");
-    card.className = "pos-card px-3.5 py-3 flex items-center justify-between gap-3";
-
-    const info = document.createElement("div");
-    info.className = "min-w-0 flex-1";
-    const rowTitle = document.createElement("div");
-    rowTitle.className = "flex items-center gap-1.5 flex-wrap";
-    const nm = document.createElement("p");
-    nm.className = "text-xs font-extrabold text-[#1C1917]";
-    nm.textContent = b.ket;
-    rowTitle.appendChild(nm);
-
-    if (b.is_hutang) {
-      const badge = document.createElement("span");
-      badge.className = "px-1.5 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[10px] font-extrabold";
-      badge.textContent = "HUTANG";
-      rowTitle.appendChild(badge);
+    if (!groups.has(b.tgl)) {
+      groups.set(b.tgl, {
+        items: [],
+        total: Number(b.total_harian) || 0,
+        count: Number(b.jumlah_harian) || 0,
+      });
     }
+    const group = groups.get(b.tgl);
+    group.items.push(b);
+    if (b.total_harian == null) group.total += Number(b.nominal) || 0;
+    if (b.jumlah_harian == null) group.count += 1;
+  });
 
-    const sub = document.createElement("p");
-    sub.className = "text-[11px] text-[#9C9488] font-semibold mt-0.5";
-    sub.textContent = `${formatTanggalWib(b.tgl)} · ${b.kat}`;
-    info.append(rowTitle, sub);
+  groups.forEach((group, tgl) => {
+    const section = document.createElement("section");
+    section.className = "space-y-2";
 
-    const nom = document.createElement("span");
-    nom.className = "text-xs font-extrabold font-mono text-[#DC2626] shrink-0";
-    nom.textContent = formatRupiah(b.nominal);
+    const heading = document.createElement("div");
+    heading.className = "rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 flex items-center justify-between gap-3";
 
-    card.append(info, nom);
-    if (state.isAdmin) {
-      const aksi = document.createElement("div");
-      aksi.className = "flex gap-1.5 shrink-0";
-      const btnEdit = document.createElement("button");
-      btnEdit.type = "button";
-      btnEdit.title = "Edit pengeluaran";
-      btnEdit.className = "w-7 h-7 rounded-lg border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#6B6459] flex items-center justify-center transition cursor-pointer";
-      btnEdit.appendChild(buatIkon("edit", "w-3.5 h-3.5"));
-      btnEdit.addEventListener("click", () => bukaEditBeli(b));
+    const dateInfo = document.createElement("div");
+    dateInfo.className = "min-w-0";
+    const date = document.createElement("p");
+    date.className = "text-xs font-extrabold text-[#1C1917]";
+    date.textContent = tgl ? formatTanggalWib(tgl) : "Tanggal tidak diketahui";
+    const count = document.createElement("p");
+    count.className = "text-[10px] font-semibold text-[#9C9488] mt-0.5";
+    count.textContent = `${group.count} catatan`;
+    dateInfo.append(date, count);
 
-      const btnDel = document.createElement("button");
-      btnDel.type = "button";
-      btnDel.title = "Hapus pengeluaran";
-      btnDel.className = "w-7 h-7 rounded-lg border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center transition cursor-pointer";
-      btnDel.appendChild(buatIkon("trash", "w-3.5 h-3.5"));
-      btnDel.addEventListener("click", () => hapusBeli(b));
+    const dayTotal = document.createElement("div");
+    dayTotal.className = "text-sm font-extrabold font-mono text-[#DC2626] shrink-0";
+    dayTotal.textContent = formatRupiah(group.total);
+    heading.append(dateInfo, dayTotal);
+    section.appendChild(heading);
 
-      aksi.append(btnEdit, btnDel);
-      card.appendChild(aksi);
-    }
-    el.listWrap.appendChild(card);
+    group.items.forEach((b) => {
+      const card = document.createElement("div");
+      card.className = "pos-card px-3.5 py-3 flex items-center justify-between gap-3";
+
+      const info = document.createElement("div");
+      info.className = "min-w-0 flex-1";
+      const rowTitle = document.createElement("div");
+      rowTitle.className = "flex items-center gap-1.5 flex-wrap";
+      const nm = document.createElement("p");
+      nm.className = "text-xs font-extrabold text-[#1C1917]";
+      nm.textContent = b.ket;
+      rowTitle.appendChild(nm);
+
+      if (b.is_hutang) {
+        const badge = document.createElement("span");
+        badge.className = "px-1.5 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[10px] font-extrabold";
+        badge.textContent = "HUTANG";
+        rowTitle.appendChild(badge);
+      }
+
+      const sub = document.createElement("p");
+      sub.className = "text-[11px] text-[#9C9488] font-semibold mt-0.5";
+      sub.textContent = b.kat;
+      info.append(rowTitle, sub);
+
+      const nom = document.createElement("span");
+      nom.className = "text-xs font-extrabold font-mono text-[#DC2626] shrink-0";
+      nom.textContent = formatRupiah(b.nominal);
+
+      card.append(info, nom);
+      if (state.isAdmin) {
+        const aksi = document.createElement("div");
+        aksi.className = "flex gap-1.5 shrink-0";
+        const btnEdit = document.createElement("button");
+        btnEdit.type = "button";
+        btnEdit.title = "Edit pengeluaran";
+        btnEdit.className = "w-7 h-7 rounded-lg border border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#6B6459] flex items-center justify-center transition cursor-pointer";
+        btnEdit.appendChild(buatIkon("edit", "w-3.5 h-3.5"));
+        btnEdit.addEventListener("click", () => bukaEditBeli(b));
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.title = "Hapus pengeluaran";
+        btnDel.className = "w-7 h-7 rounded-lg border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center transition cursor-pointer";
+        btnDel.appendChild(buatIkon("trash", "w-3.5 h-3.5"));
+        btnDel.addEventListener("click", () => hapusBeli(b));
+
+        aksi.append(btnEdit, btnDel);
+        card.appendChild(aksi);
+      }
+      section.appendChild(card);
+    });
+    el.listWrap.appendChild(section);
   });
 }
 

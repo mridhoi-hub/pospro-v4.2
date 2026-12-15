@@ -109,3 +109,37 @@ def test_beli_multi_baris_dan_role_guard_edit_hapus(client: TestClient) -> None:
 
     assert client.get("/beli").status_code == 200
     assert client.get("/tutup").status_code == 200
+
+
+def test_riwayat_beli_menyertakan_total_dan_jumlah_per_tanggal(
+    client: TestClient,
+) -> None:
+    headers = {"Authorization": "Bearer token-kasir"}
+    for tgl, items in (
+        (
+            "2026-12-10",
+            [
+                {"ket": "Beras", "nominal": 50_000},
+                {"ket": "Minyak", "nominal": 25_000},
+            ],
+        ),
+        ("2026-12-09", [{"ket": "Gas", "nominal": 30_000}]),
+    ):
+        response = client.post(
+            "/api/beli",
+            json={"tgl": tgl, "items": items},
+            headers=headers,
+        )
+        assert response.status_code == 201
+
+    response = client.get("/api/beli", headers=headers)
+
+    assert response.status_code == 200
+    by_date: dict[str, list[dict[str, object]]] = {}
+    for item in response.json():
+        by_date.setdefault(item["tgl"], []).append(item)
+
+    assert by_date["2026-12-10"][0]["total_harian"] == 75_000
+    assert by_date["2026-12-10"][0]["jumlah_harian"] == 2
+    assert by_date["2026-12-09"][0]["total_harian"] == 30_000
+    assert by_date["2026-12-09"][0]["jumlah_harian"] == 1

@@ -9,6 +9,10 @@ from app.repositories.base_repo import BaseFirestoreRepo
 from app.repositories.firestore_client import get_firestore_db
 
 
+def _tanggal_beli(doc: dict[str, Any]) -> str:
+    return str(doc.get("tgl") or doc.get("tanggal") or doc.get("beliTgl") or "")
+
+
 class BeliRepo:
     """Repository untuk koleksi kp_beli."""
 
@@ -20,7 +24,14 @@ class BeliRepo:
     def list_beli(self) -> list[dict[str, Any]]:
         """Ambil daftar pengeluaran terbaru lebih dulu."""
         docs = self._repo.list_docs()
-        return sorted(docs, key=lambda d: (str(d.get("tgl", "")), int(d.get("ts", 0) or 0)), reverse=True)
+        return sorted(
+            docs,
+            key=lambda d: (
+                _tanggal_beli(d),
+                int(d.get("ts", 0) or 0),
+            ),
+            reverse=True,
+        )
 
     def get_beli_by_id(self, beli_id: str) -> dict[str, Any] | None:
         """Ambil satu dokumen pengeluaran berdasarkan ID."""

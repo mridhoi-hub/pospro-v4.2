@@ -30,7 +30,10 @@
     </button>
 
     <div class="rounded-xl bg-[#F7F6F2] border border-[#E5E1D8] px-3.5 py-2.5 flex items-center justify-between">
-      <span class="text-xs font-bold text-[#6B6459]">Total Pengeluaran</span>
+      <div>
+        <span class="block text-xs font-bold text-[#6B6459]">Total Sementara</span>
+        <span class="block text-[10px] text-[#9C9488]">Belum disimpan</span>
+      </div>
       <span id="beli-total-preview" class="text-base font-extrabold font-mono text-[#DC2626]">Rp 0</span>
     </div>
 
@@ -42,7 +45,8 @@
 
   <!-- Riwayat Pengeluaran -->
   <section class="space-y-2.5">
-    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Riwayat Pengeluaran</h3>
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Riwayat Pengeluaran Terbaru</h3>
+    <p class="px-1 text-[10px] font-medium text-[#9C9488]">Menampilkan 100 catatan terbaru. Total per tanggal mencakup semua catatan pada tanggal tersebut.</p>
     <div id="beli-list" class="space-y-2"></div>
   </section>
 </div>

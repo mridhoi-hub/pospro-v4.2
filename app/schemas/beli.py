@@ -39,7 +39,7 @@ class BeliUpdateRequest(BaseModel):
 
 
 class BeliItemResponse(BaseModel):
-    """Respons satu record pengeluaran di kp_beli."""
+    """Respons record pengeluaran; ringkasan harian terisi pada daftar riwayat."""
 
     id: str
     tgl: str
@@ -50,3 +50,5 @@ class BeliItemResponse(BaseModel):
     is_hutang: bool = False
     hutang_id: str | None = None
     pencatat: str = ""
+    total_harian: int | None = None
+    jumlah_harian: int | None = None

@@ -17,10 +17,19 @@ from app.schemas.beli import (
 )
 
 
-def _ke_beli_response(doc: dict[str, Any]) -> BeliItemResponse:
+def _tanggal_beli(doc: dict[str, Any]) -> str:
+    return str(doc.get("tgl") or doc.get("tanggal") or doc.get("beliTgl") or "")
+
+
+def _ke_beli_response(
+    doc: dict[str, Any],
+    *,
+    total_harian: int | None = None,
+    jumlah_harian: int | None = None,
+) -> BeliItemResponse:
     return BeliItemResponse(
         id=str(doc.get("id", "")),
-        tgl=str(doc.get("tgl", "")),
+        tgl=_tanggal_beli(doc),
         ts=int(doc.get("ts", 0) or 0),
         ket=str(doc.get("ket", "")),
         kat=str(doc.get("kat", "Lainnya")),
@@ -28,6 +37,8 @@ def _ke_beli_response(doc: dict[str, Any]) -> BeliItemResponse:
         is_hutang=bool(doc.get("is_hutang", False)),
         hutang_id=doc.get("hutang_id"),
         pencatat=str(doc.get("pencatat", "")),
+        total_harian=total_harian,
+        jumlah_harian=jumlah_harian,
     )
 
 
@@ -40,9 +51,23 @@ class BeliService:
         self._hutang_creator = hutang_creator
 
     def list_beli(self, limit: int = 100) -> list[BeliItemResponse]:
-        """Ambil riwayat pengeluaran terbaru."""
-        docs = self._repo.list_beli()[:limit]
-        return [_ke_beli_response(d) for d in docs]
+        """Ambil riwayat terbaru beserta total harian dari snapshot koleksi yang sama."""
+        docs = self._repo.list_beli()
+        totals: dict[str, int] = {}
+        counts: dict[str, int] = {}
+        for doc in docs:
+            tgl = _tanggal_beli(doc)
+            totals[tgl] = totals.get(tgl, 0) + int(doc.get("nominal", 0) or 0)
+            counts[tgl] = counts.get(tgl, 0) + 1
+
+        return [
+            _ke_beli_response(
+                doc,
+                total_harian=totals[_tanggal_beli(doc)],
+                jumlah_harian=counts[_tanggal_beli(doc)],
+            )
+            for doc in docs[:limit]
+        ]
 
     def simpan_batch(
         self, payload: BeliBatchCreateRequest, user: SessionUser
