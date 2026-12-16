@@ -4,7 +4,7 @@
 import { apiRequest, downloadApiCsv } from "/static/js/api.js";
 import { tungguSesiSiap } from "/static/js/auth.js";
 import { renderGrafikLaporan } from "/static/js/charts.js";
-import { renderHistoryBeli, renderHistoryJual, renderHistoryRekap } from "/static/js/laporan_history.js";
+import { renderHistoryJual, renderHistoryRekap } from "/static/js/laporan_history.js";
 import { pasangEventStruk, susunTeksStruk } from "/static/js/struk.js";
 import { formatRupiah, formatTanggalWib, showConfirmModal, showToast, tanggalWibHariIni } from "/static/js/utils.js";
 
@@ -118,18 +118,9 @@ function renderLaporan() {
       document.getElementById("modal-edit-rekap").classList.remove("hidden");
     },
     onDelRekap: (rek) => hapusItem("Hapus Rekap", `Hapus rekap ${formatTanggalWib(rek.tgl)}?`, `/api/rekap/${encodeURIComponent(rek.id)}`),
-    onEditBeli: (b) => {
-      document.getElementById("edit-beli-id").value = b.id;
-      document.getElementById("edit-beli-ket").value = b.ket;
-      document.getElementById("edit-beli-kat").value = b.kat;
-      document.getElementById("edit-beli-nom").value = b.nominal;
-      document.getElementById("modal-edit-beli").classList.remove("hidden");
-    },
-    onDelBeli: (b) => hapusItem("Hapus Pengeluaran", `Hapus pengeluaran "${b.ket}"?`, `/api/beli/${encodeURIComponent(b.id)}`),
   };
   renderHistoryJual(data.juals, state.isAdmin, aksi);
   renderHistoryRekap(data.rekaps, state.isAdmin, aksi);
-  renderHistoryBeli(data.belis, state.isAdmin, aksi);
 }
 
 async function hapusItem(judul, pesan, endpoint) {
@@ -214,18 +205,6 @@ document.getElementById("form-edit-rekap").addEventListener("submit", async (e) 
     await apiRequest(`/api/rekap/${encodeURIComponent(id)}`, { method: "PATCH", body: { ket: document.getElementById("edit-rekap-ket").value.trim(), uang_fisik_laci: parseInt(document.getElementById("edit-rekap-fisik").value, 10) || 0, total_qris_livin: parseInt(document.getElementById("edit-rekap-livin").value, 10) || 0 } });
     document.getElementById("modal-edit-rekap").classList.add("hidden");
     showToast("Rekap diperbarui", "success");
-    await muatLaporan();
-  } catch (err) { showToast(err.message, "error"); }
-});
-
-document.getElementById("btn-batal-edit-beli").addEventListener("click", () => document.getElementById("modal-edit-beli").classList.add("hidden"));
-document.getElementById("form-edit-beli").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const id = document.getElementById("edit-beli-id").value;
-  try {
-    await apiRequest(`/api/beli/${encodeURIComponent(id)}`, { method: "PATCH", body: { ket: document.getElementById("edit-beli-ket").value.trim(), kat: document.getElementById("edit-beli-kat").value, nominal: parseInt(document.getElementById("edit-beli-nom").value, 10) } });
-    document.getElementById("modal-edit-beli").classList.add("hidden");
-    showToast("Pengeluaran diperbarui", "success");
     await muatLaporan();
   } catch (err) { showToast(err.message, "error"); }
 });

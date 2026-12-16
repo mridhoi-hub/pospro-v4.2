@@ -1,4 +1,4 @@
-// Renderer daftar riwayat Penjualan POS, Rekap Tutup Kasir, & Pengeluaran di halaman Laporan.
+// Renderer daftar riwayat Penjualan POS dan nominal tutup shift di halaman Laporan.
 // Diimpor oleh static/js/report.js.
 
 import { buatIkon } from "/static/js/icons.js";
@@ -81,62 +81,24 @@ export function renderHistoryRekap(rekaps, isAdmin, aksi) {
     nm.textContent = r.ket || "Tutup kasir";
     const sub = document.createElement("p");
     sub.className = "text-[10px] font-semibold text-[#9C9488] mt-0.5";
-    sub.textContent = `${formatTanggalWib(r.tgl)} · Laci ${formatRupiah(r.uang_fisik_laci)} · Livin ${formatRupiah(r.total_qris_livin)}`;
+    sub.textContent = `Laci ${formatRupiah(r.uang_fisik_laci)} · QRIS Livin ${formatRupiah(r.total_qris_livin)}`;
     info.append(nm, sub);
 
     const amt = document.createElement("span");
     amt.className = "text-xs font-extrabold font-mono text-[#B45309] shrink-0";
-    amt.textContent = formatRupiah(r.omset_kotor);
+    amt.textContent = `Omset ${formatRupiah(r.omset_kotor)}`;
     card.append(info, amt);
+
+    const detail = document.createElement("p");
+    detail.className = "text-[10px] font-semibold text-[#9C9488] mt-1";
+    detail.textContent = `${formatTanggalWib(r.tgl)} · Selisih laci ${formatRupiah(r.selisih_kas)} · Selisih QRIS ${formatRupiah(r.selisih_qris)}`;
+    info.appendChild(detail);
 
     if (isAdmin) {
       const btns = document.createElement("div");
       btns.className = "flex gap-1.5 shrink-0";
       btns.appendChild(buatTombolIkon("edit", "Edit rekap", "border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#6B6459]", () => aksi.onEditRekap(r)));
       btns.appendChild(buatTombolIkon("trash", "Hapus rekap", "border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626]", () => aksi.onDelRekap(r)));
-      card.appendChild(btns);
-    }
-    wrap.appendChild(card);
-  });
-}
-
-export function renderHistoryBeli(belis, isAdmin, aksi) {
-  const wrap = document.getElementById("lap-beli-list");
-  wrap.innerHTML = "";
-  if (!belis.length) { wrap.appendChild(buatPesanKosong("Tidak ada pengeluaran pada periode ini.")); return; }
-
-  belis.forEach((b) => {
-    const card = document.createElement("div");
-    card.className = "pos-card px-3.5 py-2.5 flex items-center justify-between gap-2.5";
-    const info = document.createElement("div");
-    info.className = "min-w-0 flex-1";
-    const top = document.createElement("div");
-    top.className = "flex items-center gap-1.5 flex-wrap";
-    const nm = document.createElement("span");
-    nm.className = "text-xs font-extrabold text-[#1C1917]";
-    nm.textContent = b.ket;
-    top.appendChild(nm);
-    if (b.is_hutang) {
-      const bdg = document.createElement("span");
-      bdg.className = "px-1.5 py-0.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[9px] font-extrabold";
-      bdg.textContent = "HUTANG";
-      top.appendChild(bdg);
-    }
-    const sub = document.createElement("p");
-    sub.className = "text-[10px] font-semibold text-[#9C9488] mt-0.5";
-    sub.textContent = `${formatTanggalWib(b.tgl)} · ${b.kat}`;
-    info.append(top, sub);
-
-    const amt = document.createElement("span");
-    amt.className = "text-xs font-extrabold font-mono text-[#DC2626] shrink-0";
-    amt.textContent = formatRupiah(b.nominal);
-    card.append(info, amt);
-
-    if (isAdmin) {
-      const btns = document.createElement("div");
-      btns.className = "flex gap-1.5 shrink-0";
-      btns.appendChild(buatTombolIkon("edit", "Edit pengeluaran", "border-[#E5E1D8] bg-[#F7F6F2] hover:bg-[#F0EEE8] text-[#6B6459]", () => aksi.onEditBeli(b)));
-      btns.appendChild(buatTombolIkon("trash", "Hapus pengeluaran", "border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626]", () => aksi.onDelBeli(b)));
       card.appendChild(btns);
     }
     wrap.appendChild(card);

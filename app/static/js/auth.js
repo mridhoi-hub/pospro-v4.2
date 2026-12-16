@@ -20,6 +20,9 @@ const sesiSiapPromise = new Promise((resolve) => {
   sesiSiapResolve = resolve;
 });
 let sesiSaatIni = null;
+let sesiUserUid = null;
+let sesiVerifikasiUid = null;
+let sesiVerifikasiPromise = null;
 
 function pastikanFirebaseAuth() {
   if (firebaseAuth) return firebaseAuth;
@@ -51,20 +54,46 @@ function perbaruiHeaderDanNavigasi(userSession) {
   });
 }
 
+function verifikasiSesiBackend(fbUser) {
+  if (sesiSaatIni && sesiUserUid === fbUser.uid) return Promise.resolve(sesiSaatIni);
+  if (sesiVerifikasiPromise && sesiVerifikasiUid === fbUser.uid) return sesiVerifikasiPromise;
+
+  sesiVerifikasiUid = fbUser.uid;
+  const verifikasi = apiRequest("/auth/me").then((sesi) => {
+    if (firebaseAuth?.currentUser?.uid === fbUser.uid) {
+      sesiSaatIni = sesi;
+      sesiUserUid = fbUser.uid;
+      perbaruiHeaderDanNavigasi(sesi);
+    }
+    return sesi;
+  }).finally(() => {
+    if (sesiVerifikasiPromise === verifikasi) {
+      sesiVerifikasiPromise = null;
+      sesiVerifikasiUid = null;
+    }
+  });
+  sesiVerifikasiPromise = verifikasi;
+  return verifikasi;
+}
+
+function resetSesi() {
+  sesiSaatIni = null;
+  sesiUserUid = null;
+  sesiVerifikasiUid = null;
+  sesiVerifikasiPromise = null;
+  perbaruiHeaderDanNavigasi(null);
+}
+
 async function muatSesiDariBackend(fbUser) {
   if (!fbUser) {
-    sesiSaatIni = null;
-    perbaruiHeaderDanNavigasi(null);
+    resetSesi();
     return null;
   }
   try {
-    sesiSaatIni = await apiRequest("/auth/me");
-    perbaruiHeaderDanNavigasi(sesiSaatIni);
-    return sesiSaatIni;
+    return await verifikasiSesiBackend(fbUser);
   } catch (err) {
     console.warn("[auth.js] Gagal memverifikasi sesi di backend:", err.message);
-    sesiSaatIni = null;
-    perbaruiHeaderDanNavigasi(null);
+    if (firebaseAuth?.currentUser?.uid === fbUser.uid) resetSesi();
     return null;
   }
 }
@@ -77,7 +106,7 @@ export async function loginAdminEmail(email, password) {
   const auth = pastikanFirebaseAuth();
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
   await cred.user.getIdToken(true);
-  const sesi = await apiRequest("/auth/me");
+  const sesi = await verifikasiSesiBackend(cred.user);
   if (sesi.role !== "admin") {
     await signOut(auth);
     throw new Error("Akun ini tidak memiliki role admin.");
@@ -100,15 +129,14 @@ export async function loginKasirPin(userId, pin) {
   });
   const cred = await signInWithCustomToken(auth, hasil.custom_token);
   await cred.user.getIdToken(true);
-  sesiSaatIni = await apiRequest("/auth/me");
-  return sesiSaatIni;
+  return verifikasiSesiBackend(cred.user);
 }
 
 export async function logoutUser() {
   if (firebaseAuth) {
     await signOut(firebaseAuth);
   }
-  sesiSaatIni = null;
+  resetSesi();
   window.location.href = "/login";
 }
 

@@ -146,13 +146,8 @@
   </section>
 
   <section class="space-y-2">
-    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Rekap Tutup Kasir</h3>
+    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">Riwayat Nominal Tutup Shift</h3>
     <div id="lap-rekap-list" class="space-y-2"></div>
-  </section>
-
-  <section class="space-y-2">
-    <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-[#9C9488] px-1">History Pengeluaran</h3>
-    <div id="lap-beli-list" class="space-y-2"></div>
   </section>
 </div>
 
@@ -222,47 +217,6 @@
       </div>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button id="btn-batal-edit-rekap" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
-        <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
-          {{ icon("save", "w-3.5 h-3.5") }}
-          <span>Simpan</span>
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal Edit Pengeluaran (Admin) -->
-<div id="modal-edit-beli" class="hidden fixed inset-0 z-50 bg-[#1C1917]/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl border border-[#E5E1D8] shadow-2xl w-full max-w-sm p-5 space-y-3.5 animate-toast">
-    <div class="flex items-center gap-2">
-      <div class="w-8 h-8 rounded-xl bg-[#FDF1EC] text-[#C84B24] flex items-center justify-center">
-        {{ icon("edit", "w-4 h-4") }}
-      </div>
-      <h3 class="text-base font-extrabold text-[#1C1917]">Edit Pengeluaran</h3>
-    </div>
-    <form id="form-edit-beli" class="space-y-3">
-      <input id="edit-beli-id" type="hidden" />
-      <div>
-        <label for="edit-beli-ket" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Keterangan</label>
-        <input id="edit-beli-ket" type="text" required maxlength="100" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-semibold text-[#1C1917]" />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label for="edit-beli-kat" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Kategori</label>
-          <select id="edit-beli-kat" class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-2.5 py-2 text-xs font-semibold text-[#1C1917]">
-            <option value="Bahan Baku">Bahan Baku</option>
-            <option value="Operasional">Operasional</option>
-            <option value="Peralatan">Peralatan</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
-        </div>
-        <div>
-          <label for="edit-beli-nom" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#9C9488] mb-1">Nominal (Rp)</label>
-          <input id="edit-beli-nom" type="number" min="1" required class="w-full rounded-xl border border-[#E5E1D8] bg-[#F7F6F2] px-3 py-2 text-sm font-bold font-mono text-[#1C1917]" />
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button id="btn-batal-edit-beli" type="button" class="py-2.5 rounded-xl bg-[#F0EEE8] hover:bg-[#E5E1D8] text-xs font-extrabold text-[#6B6459] transition cursor-pointer">Batal</button>
         <button type="submit" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-xs font-extrabold text-white transition cursor-pointer">
           {{ icon("save", "w-3.5 h-3.5") }}
           <span>Simpan</span>

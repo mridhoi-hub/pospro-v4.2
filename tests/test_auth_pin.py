@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from app.services.auth_service import AuthService
+from app.services.users_service import hash_pin
 from tests.conftest import FakeClock, FakeFirestore
 
 
@@ -70,3 +72,30 @@ def test_kasir_nonaktif_ditolak_saat_login(client: TestClient) -> None:
 
     res_login = client.post("/auth/pin", json={"user_id": kasir["id"], "pin": "1122"})
     assert res_login.status_code == 403
+
+
+def test_login_pin_bersih_tidak_menulis_status_ke_firestore(fake_fb_auth) -> None:
+    class UsersRepoSpy:
+        writes = 0
+
+        def get_user_by_id(self, user_id: str) -> dict:
+            return {
+                "id": user_id,
+                "nama": "Sari",
+                "aktif": True,
+                "pin_hash": hash_pin("1357"),
+            }
+
+        def simpan_status_pin(self, user_id: str, gagal_pin: int, terkunci_sampai_ts: int | None) -> None:
+            self.writes += 1
+
+    users_repo = UsersRepoSpy()
+    service = AuthService(
+        users_repo=users_repo,
+        fb_auth=fake_fb_auth,
+        now_ts_fn=lambda: 1_700_000_000,
+    )
+
+    service.login_kasir_pin("kasir-1", "1357")
+
+    assert users_repo.writes == 0

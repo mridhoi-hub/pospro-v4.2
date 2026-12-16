@@ -8,6 +8,8 @@ import { showToast } from "/static/js/utils.js";
 const state = {
   pin: "",
   sedangProses: false,
+  daftarKasirDimuat: false,
+  daftarKasirPromise: null,
 };
 
 const el = {
@@ -52,34 +54,44 @@ function tampilkanErrorPin(pesan) {
 }
 
 async function muatDaftarKasir() {
-  try {
-    const daftar = await apiRequest("/auth/kasir-options", { pakaiAuth: false });
-    el.selectKasir.innerHTML = "";
+  if (state.daftarKasirDimuat) return;
+  if (state.daftarKasirPromise) return state.daftarKasirPromise;
 
-    if (!daftar.length) {
-      const opt = document.createElement("option");
-      opt.value = "";
-      opt.textContent = "-- Belum ada kasir aktif --";
-      el.selectKasir.appendChild(opt);
-      el.kosongHint.classList.remove("hidden");
-      return;
+  state.daftarKasirPromise = (async () => {
+    try {
+      const daftar = await apiRequest("/auth/kasir-options", { pakaiAuth: false });
+      el.selectKasir.innerHTML = "";
+
+      if (!daftar.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "-- Belum ada kasir aktif --";
+        el.selectKasir.appendChild(opt);
+        el.kosongHint.classList.remove("hidden");
+        state.daftarKasirDimuat = true;
+        return;
+      }
+
+      el.kosongHint.classList.add("hidden");
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "-- Pilih nama kasir --";
+      el.selectKasir.appendChild(placeholder);
+
+      daftar.forEach((kasir) => {
+        const opt = document.createElement("option");
+        opt.value = kasir.id;
+        opt.textContent = kasir.nama;
+        el.selectKasir.appendChild(opt);
+      });
+      state.daftarKasirDimuat = true;
+    } catch (err) {
+      showToast(`Gagal memuat kasir: ${err.message}`, "error");
+    } finally {
+      state.daftarKasirPromise = null;
     }
-
-    el.kosongHint.classList.add("hidden");
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "-- Pilih nama kasir --";
-    el.selectKasir.appendChild(placeholder);
-
-    daftar.forEach((kasir) => {
-      const opt = document.createElement("option");
-      opt.value = kasir.id;
-      opt.textContent = kasir.nama;
-      el.selectKasir.appendChild(opt);
-    });
-  } catch (err) {
-    showToast(`Gagal memuat kasir: ${err.message}`, "error");
-  }
+  })();
+  return state.daftarKasirPromise;
 }
 
 async function kirimPinJikaLengkap() {
@@ -168,8 +180,11 @@ function pasangEventAdmin() {
   });
 }
 
-el.tabKasir.addEventListener("click", () => pilihTab("kasir"));
+el.tabKasir.addEventListener("click", () => {
+  pilihTab("kasir");
+  muatDaftarKasir();
+});
 el.tabAdmin.addEventListener("click", () => pilihTab("admin"));
+el.selectKasir.addEventListener("focus", muatDaftarKasir);
 pasangEventPinPad();
 pasangEventAdmin();
-muatDaftarKasir();

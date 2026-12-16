@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from app.repositories.app_repo import AppRepo
+from app.repositories.users_repo import UsersRepo
 from app.schemas.auth import SessionUser
-from app.services.auth_service import cek_izin_aksi
-from tests.conftest import FakeFirestore
+from app.services.auth_service import AuthService, cek_izin_aksi
+from tests.conftest import FakeFirebaseAuth, FakeFirestore
 
 
 def test_users_endpoint_butuh_admin(client: TestClient) -> None:
@@ -66,3 +68,28 @@ def test_admin_cred_ditolak_di_app_repo(fake_db: FakeFirestore) -> None:
         repo.get_setting("admin_cred")
     with pytest.raises(ValueError):
         repo.save_setting("admin_cred", {"pin": "1234"})
+
+
+def test_id_token_yang_tidak_dikenal_tetap_ditolak_sebagai_401() -> None:
+    service = AuthService(users_repo=UsersRepo(db=FakeFirestore()), fb_auth=FakeFirebaseAuth())
+
+    with pytest.raises(HTTPException) as exc_info:
+        service.verifikasi_id_token("unknown-token")
+
+    assert exc_info.value.status_code == 401
+
+
+def test_gangguan_verifikasi_firebase_dilaporkan_sebagai_503() -> None:
+    class UnavailableFirebaseAuth:
+        def verify_id_token(self, token: str) -> dict:
+            raise RuntimeError("certificate endpoint unreachable")
+
+    service = AuthService(
+        users_repo=UsersRepo(db=FakeFirestore()),
+        fb_auth=UnavailableFirebaseAuth(),
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        service.verifikasi_id_token("token")
+
+    assert exc_info.value.status_code == 503

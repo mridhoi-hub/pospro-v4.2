@@ -6,6 +6,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable
 
+from firebase_admin import auth as firebase_auth
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -89,7 +90,8 @@ class AuthService:
         if not verifikasi_pin_hash(pin, str(user_doc.get("pin_hash", ""))):
             self._tangani_pin_salah(user_id, gagal_sebelumnya, sekarang_ts)
 
-        self._users_repo.simpan_status_pin(user_id, 0, None)
+        if gagal_sebelumnya or terkunci_sampai is not None:
+            self._users_repo.simpan_status_pin(user_id, 0, None)
         custom_token = self._buat_custom_token_kasir(user_id, str(user_doc.get("nama", "Kasir")))
         user_doc_bersih = dict(user_doc, gagal_pin=0, terkunci_sampai_ts=None)
         return PinLoginResponse(custom_token=custom_token, user=ke_user_publik(user_doc_bersih))
@@ -131,11 +133,28 @@ class AuthService:
         fb_auth = _ambil_fb_auth(self._fb_auth)
         try:
             decoded = fb_auth.verify_id_token(token)
-        except Exception as exc:
-            logger.warning("[auth_service] Token tidak valid: %s", exc)
+        except (
+            ValueError,
+            firebase_auth.InvalidIdTokenError,
+            firebase_auth.ExpiredIdTokenError,
+            firebase_auth.RevokedIdTokenError,
+        ) as exc:
+            logger.warning("[auth_service] ID token ditolak (%s)", type(exc).__name__)
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="[auth_service.verifikasi_id_token] Sesi login tidak valid atau kedaluwarsa",
+            ) from exc
+        except firebase_auth.CertificateFetchError as exc:
+            logger.exception("[auth_service] Gagal mengambil sertifikat verifikasi Firebase")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="[auth_service.verifikasi_id_token] Layanan autentikasi sementara tidak tersedia",
+            ) from exc
+        except Exception as exc:
+            logger.exception("[auth_service] Kegagalan tak terduga saat verifikasi ID token")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="[auth_service.verifikasi_id_token] Layanan autentikasi sementara tidak tersedia",
             ) from exc
 
         role = decoded.get("role")

@@ -116,7 +116,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def tangani_error_umum(request: Request, exc: Exception) -> JSONResponse:
-        logger.error("[main] Error tidak tertangani di %s: %s", request.url.path, exc)
+        logger.exception("[main] Error tidak tertangani di %s", request.url.path)
         return JSONResponse(
             status_code=500,
             content={

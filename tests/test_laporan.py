@@ -72,6 +72,9 @@ def test_laporan_laba_rugi_tanpa_dobel_hitung_saat_rekap_ada(
     assert lap2["ringkasan"]["penyesuaian_cash_rekap"] == 15000
     assert lap2["ringkasan"]["laba_operasi"] == 35000
     assert lap2["ringkasan"]["laba_bersih"] == -65000
+    assert lap2["rekaps"][0]["uang_fisik_laci"] == 45000
+    assert lap2["rekaps"][0]["total_qris_livin"] == 10000
+    assert lap2["rekaps"][0]["omset_kotor"] == 55000
 
 
 def test_laporan_jam_sibuk_data_lama_dan_ringkasan_hp(
